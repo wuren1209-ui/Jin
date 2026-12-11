@@ -1,1 +1,18 @@
-
+sanyu-era-m/
+├── index.html                        # 1. 主畫面與所有功能操作按鈕
+├── src/
+│   ├── core/
+│   │   ├── timeService.js            # 2. 台北時區日期與 00:00 重置倒數
+│   │   └── combatFormula.js          # 3. 角色衍生屬性（整合詞條加成）
+│   ├── data/
+│   │   ├── classes.js                # 4. 職業與技能資料（含 cd、buffSec、dr）
+│   │   ├── itemsData.js              # 5. 裝備與藥水重量資料（w）
+│   │   ├── storyQuestsData.js        # 6. 主線與支線劇情任務設定
+│   │   └── affixData.js              # 7. 裝備詞條池、洗鍊/升頂/保底/轉移消耗設定
+│   ├── systems/
+│   │   ├── skillBuffSystem.js        # 8. 技能冷卻倒數與 BUFF 減傷系統
+│   │   ├── dailyQuestSystem.js       # 9. 每日 10 任務一鍵領獎與重置提醒
+│   │   ├── storyQuestSystem.js       # 10. 主線/支線進度、單領與一鍵領獎
+│   │   ├── affixSystem.js            # 11. 詞條生成、洗鍊、鎖定、升頂、保底與轉移
+│   │   └── inventorySystem.js        # 12. 背包容量、負重、倉庫、回收、穿戴與連續強化
+│   └── main.js                       # 13. 遊戲主進入點（串接所有系統與畫面渲染）
