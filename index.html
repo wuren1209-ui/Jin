@@ -1,277 +1,427 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>天堂W × 天堂M：亞丁聖騎士傳說（離線版）</title>
+<title>天堂W｜亞丁遠征 單機版</title>
 <style>
   :root {
-    --bg-dark: #0d0f14;
-    --panel-bg: #161a23;
-    --panel-border: #3a3224;
     --gold: #d4af37;
-    --gold-light: #f5d76e;
-    --text-main: #e6e2d8;
-    --text-dim: #948d7e;
-    --hp-color: #c92a2a;
-    --mp-color: #1864ab;
-    --shield-color: #f59f00;
-    --exp-color: #2b8a3e;
-    --btn-bg: #232936;
-    --btn-active: #3b4459;
+    --gold-light: #f3e5ab;
+    --gold-dark: #8a6d1c;
+    --crimson: #8b0000;
+    --bg-dark: #09080a;
+    --panel-bg: rgba(16, 14, 18, 0.92);
+    --border-gold: 1px solid rgba(212, 175, 55, 0.45);
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body {
-    background-color: var(--bg-dark);
-    color: var(--text-main);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-dark);
+    color: #eae2d3;
+    font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
     overflow: hidden;
   }
-  /* 頂部狀態列 */
-  header {
-    background: linear-gradient(180deg, #1f2430 0%, #13161f 100%);
-    border-bottom: 1px solid var(--panel-border);
-    padding: 8px 12px;
+  /* 背景粒子畫布 */
+  #bgCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .screen {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  /* ================= 天堂W 登入畫面 ================= */
+  .lw-logo-box {
+    text-align: center;
+    margin-bottom: 24px;
+    animation: fadeDown 0.8s ease-out;
+  }
+  .lw-sub {
+    font-size: 12px;
+    letter-spacing: 6px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .lw-title {
+    font-size: 44px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    background: linear-gradient(180deg, #fff5d6 0%, #d4af37 50%, #7a5811 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 18px rgba(180, 20, 20, 0.75));
+    margin: 0;
+  }
+  .lw-edition {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 14px;
+    border-top: 1px solid var(--gold-dark);
+    border-bottom: 1px solid var(--gold-dark);
+    font-size: 13px;
+    color: #c7b897;
+    letter-spacing: 3px;
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--panel-bg);
+    border: var(--border-gold);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.95), inset 0 0 20px rgba(212, 175, 55, 0.08);
+    padding: 24px 22px;
+    border-radius: 4px;
+    position: relative;
+  }
+  .login-card::before, .login-card::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--gold);
+  }
+  .login-card::before { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+  .login-card::after { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+
+  .input-group {
+    margin-bottom: 14px;
+  }
+  .input-group label {
+    display: block;
+    font-size: 12px;
+    color: var(--gold);
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+  .lw-input {
+    width: 100%;
+    padding: 12px 14px;
+    background: rgba(5, 5, 8, 0.85);
+    border: 1px solid #4a3d24;
+    color: #fff;
+    font-size: 15px;
+    border-radius: 2px;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .lw-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.35);
+  }
+
+  .btn-gold {
+    width: 100%;
+    padding: 13px;
+    margin-top: 6px;
+    background: linear-gradient(180deg, #b88a28 0%, #6e4e10 100%);
+    border: 1px solid #f5d77f;
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    cursor: pointer;
+    border-radius: 2px;
+    text-shadow: 0 1px 3px #000;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.7);
+  }
+  .btn-gold:active {
+    transform: scale(0.98);
+    filter: brightness(1.15);
+  }
+  .btn-crimson {
+    width: 100%;
+    padding: 11px;
+    margin-top: 10px;
+    background: linear-gradient(180deg, #7a1212 0%, #3d0505 100%);
+    border: 1px solid #c94a4a;
+    color: #f5dada;
+    font-size: 14px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .login-tip {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #9e927c;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* ================= 天堂W 選角畫面 ================= */
+  .char-layout {
+    width: 100%;
+    max-width: 820px;
+    height: 100%;
+    max-height: 560px;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel-bg);
+    border: var(--border-gold);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .char-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 13px;
-    z-index: 10;
+    padding: 12px 18px;
+    background: linear-gradient(90deg, rgba(139,0,0,0.35), rgba(20,18,22,0.9));
+    border-bottom: var(--border-gold);
   }
-  .char-summary { display: flex; align-items: center; gap: 8px; }
-  .lvl-badge {
-    background: var(--gold);
-    color: #000;
-    font-weight: bold;
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-size: 12px;
+  .char-header h2 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--gold-light);
+    letter-spacing: 2px;
   }
-  .currency { display: flex; gap: 10px; font-weight: bold; }
-  .adena { color: #ffd43b; }
-  .diamond { color: #4dabf7; }
-
-  /* 狀態條區 */
-  .bars-container {
-    background: #11141c;
-    padding: 6px 12px;
-    border-bottom: 1px solid #252a38;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px 12px;
-    font-size: 11px;
-  }
-  .bar-wrap { position: relative; background: #222630; height: 14px; border-radius: 3px; overflow: hidden; border: 1px solid #333; }
-  .bar-fill { height: 100%; transition: width 0.2s; }
-  .bar-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: bold; text-shadow: 1px 1px 1px #000; font-size: 10px; }
-
-  /* 主畫面畫布區 */
-  #game-viewport {
-    position: relative;
+  .char-body {
     flex: 1;
-    background: #090b0e;
+    display: flex;
     overflow: hidden;
   }
-  canvas { display: block; width: 100%; height: 100%; }
-
-  /* 浮動快捷控制 */
-  .hud-overlay-top {
-    position: absolute; top: 8px; left: 8px; right: 8px;
-    display: flex; justify-content: space-between; pointer-events: none;
-  }
-  .map-pill {
-    background: rgba(15, 18, 25, 0.85);
-    border: 1px solid var(--panel-border);
-    padding: 4px 10px;
-    border-radius: 12px;
-    font-size: 12px;
-    color: var(--gold-light);
-    pointer-events: auto;
-    cursor: pointer;
-  }
-  .auto-controls { display: flex; gap: 6px; pointer-events: auto; }
-  .hud-btn {
-    background: rgba(25, 30, 42, 0.9);
-    border: 1px solid #4a5268;
-    color: #fff;
-    padding: 5px 10px;
-    border-radius: 6px;
-    font-size: 12px;
-    cursor: pointer;
-  }
-  .hud-btn.active { background: #2b8a3e; border-color: #51cf66; box-shadow: 0 0 8px rgba(81,207,102,0.5); }
-
-  /* 技能快捷列 */
-  .skill-bar {
-    position: absolute; bottom: 8px; left: 8px; right: 8px;
-    display: flex; justify-content: center; gap: 6px;
-    pointer-events: auto;
-  }
-  .skill-slot {
-    width: 46px; height: 46px;
-    background: rgba(20, 24, 34, 0.9);
-    border: 1px solid var(--gold);
-    border-radius: 8px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-size: 10px; text-align: center; cursor: pointer; position: relative;
-  }
-  .skill-slot.locked { opacity: 0.4; border-color: #444; }
-  .skill-cd {
-    position: absolute; inset: 0; background: rgba(0,0,0,0.75);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: bold; color: #ff8787; border-radius: 7px;
-  }
-
-  /* 戰鬥日誌 */
-  #combat-log {
-    height: 54px;
-    background: rgba(10, 12, 16, 0.95);
-    border-top: 1px solid #252a38;
-    padding: 4px 10px;
-    font-size: 11px;
+  /* 左側職業/角色列表 */
+  .class-list {
+    width: 38%;
+    border-right: var(--border-gold);
     overflow-y: auto;
-    color: #adb5bd;
-    line-height: 1.4;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .class-item {
+    padding: 10px 12px;
+    background: rgba(25, 22, 28, 0.8);
+    border: 1px solid #3a3121;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .class-item.selected {
+    border-color: var(--gold);
+    background: linear-gradient(90deg, rgba(212, 175, 55, 0.22), rgba(25, 22, 28, 0.9));
+    box-shadow: inset 3px 0 0 var(--gold);
+  }
+  .class-item-title {
+    font-size: 15px;
+    font-weight: bold;
+    color: var(--gold-light);
+    display: flex;
+    justify-content: space-between;
+  }
+  .class-item-sub {
+    font-size: 11px;
+    color: #a89c85;
+    margin-top: 3px;
+  }
+  /* 右側角色預覽與能力 */
+  .char-preview {
+    flex: 1;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+  }
+  .preview-stage {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: radial-gradient(circle at center, rgba(212,175,55,0.14) 0%, transparent 70%);
+    padding: 10px;
+    border-bottom: 1px solid rgba(212,175,55,0.2);
+  }
+  #heroPreviewCanvas {
+    width: 110px;
+    height: 130px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(212,175,55,0.3);
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .hero-desc h3 {
+    margin: 0 0 6px 0;
+    color: var(--gold);
+    font-size: 18px;
+  }
+  .hero-desc p {
+    margin: 0;
+    font-size: 12px;
+    color: #ccc2b0;
+    line-height: 1.5;
   }
 
-  /* 底部導覽列 */
-  nav {
+  /* 骰子屬性面板 */
+  .stats-box {
+    margin-top: 8px;
+  }
+  .stats-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .stats-grid {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    background: #141821;
-    border-top: 1px solid var(--panel-border);
-    padding-bottom: env(safe-area-inset-bottom);
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
   }
-  nav button {
-    background: none; border: none; color: var(--text-dim);
-    padding: 10px 2px; font-size: 11px; font-weight: bold;
-    display: flex; flex-direction: column; align-items: center; gap: 2px;
-    cursor: pointer; position: relative;
+  .stat-cell {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid #383022;
+    padding: 6px 8px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
   }
-  nav button.active { color: var(--gold-light); background: rgba(212, 175, 55, 0.1); }
-  .badge-dot {
-    position: absolute; top: 6px; right: 14px;
-    width: 8px; height: 8px; background: #fa5252; border-radius: 50%;
-  }
+  .stat-cell span:first-child { color: #a89c85; }
+  .stat-cell span:last-child { color: var(--gold-light); font-weight: bold; }
 
-  /* 彈出視窗與頁面容器 */
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.82);
-    display: none; align-items: center; justify-content: center; z-index: 100; padding: 12px;
-  }
-  .modal-backdrop.open { display: flex; }
-  .panel {
-    background: var(--panel-bg);
+  .btn-dice {
+    padding: 5px 12px;
+    background: #2b2315;
     border: 1px solid var(--gold);
-    border-radius: 8px;
-    width: 100%; max-width: 520px; max-height: 86dvh;
-    display: flex; flex-direction: column; overflow: hidden;
+    color: var(--gold-light);
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 2px;
   }
-  .panel-header {
-    background: #1f2533; padding: 10px 14px;
-    display: flex; justify-content: space-between; align-items: center;
-    border-bottom: 1px solid var(--panel-border);
-    font-weight: bold; color: var(--gold-light);
+
+  /* ================= 遊戲主畫面 ================= */
+  #gameScreen {
+    padding: 0;
+    justify-content: flex-start;
   }
-  .panel-body { padding: 12px; overflow-y: auto; flex: 1; font-size: 13px; }
-  .close-btn { background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; }
-
-  /* 通用元件 */
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .card {
-    background: #1d222e; border: 1px solid #30374a; border-radius: 6px; padding: 8px;
+  #gameCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #141a12;
   }
-  .btn {
-    background: var(--btn-bg); border: 1px solid #495269; color: #fff;
-    padding: 6px 10px; border-radius: 5px; font-size: 12px; cursor: pointer; font-weight: bold;
+  .hud-top {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 20;
   }
-  .btn:active { background: var(--btn-active); }
-  .btn-gold { background: linear-gradient(180deg, #d4af37, #aa841e); color: #000; border-color: #f5d76e; }
-  .btn-red { background: #a61e4d; border-color: #f06595; }
-  .btn-blue { background: #1971c2; border-color: #4dabf7; }
-  .grade-common { color: #ced4da; }
-  .grade-rare { color: #4dabf7; }
-  .grade-hero { color: #ff6b6b; }
-  .grade-legend { color: #cc5de8; }
-  .grade-mythic { color: #ffd43b; text-shadow: 0 0 6px rgba(255,212,59,0.6); }
-
-  /* 創角畫面 */
-  #create-screen {
-    position: fixed; inset: 0; background: #0c0e14; z-index: 200;
-    display: flex; flex-direction: column; padding: 16px; overflow-y: auto;
+  .status-panel {
+    background: rgba(12, 10, 14, 0.85);
+    border: var(--border-gold);
+    padding: 8px 12px;
+    border-radius: 4px;
+    min-width: 195px;
+    pointer-events: auto;
   }
-  .class-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
-  .class-card {
-    background: #181c26; border: 1px solid #333; padding: 8px; border-radius: 6px; text-align: center; cursor: pointer;
+  .bar-wrap {
+    width: 100%;
+    height: 10px;
+    background: #222;
+    margin-top: 4px;
+    border-radius: 2px;
+    overflow: hidden;
   }
-  .class-card.selected { border-color: var(--gold); background: #262218; }
-  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid #222; }
-</style>
-</head>
-<body>
+  .bar-hp { height: 100%; background: linear-gradient(90deg, #900, #e33); width: 100%; transition: width 0.2s; }
+  .bar-mp { height: 100%; background: linear-gradient(90deg, #136, #38f); width: 100%; transition: width 0.2s; }
+  .bar-sp { height: 100%; background: linear-gradient(90deg, #a70, #fd3); width: 100%; transition: width 0.2s; }
 
-<!-- 創角畫面 -->
-<div id="create-screen" style="display:none;">
-  <h2 style="color:var(--gold-light); text-align:center; margin-bottom:4px;">天堂W × 天堂M：創立角色</h2>
-  <p style="text-align:center; font-size:12px; color:var(--text-dim); margin-bottom:10px;">單機離線版・全職業與聖騎士傳說</p>
-  
-  <div class="card" style="margin-bottom:10px;">
-    <label style="font-size:12px; color:var(--gold);">角色名稱：</label>
-    <input type="text" id="input-name" value="亞丁聖騎士" maxlength="10" style="background:#111; border:1px solid #444; color:#fff; padding:5px 8px; border-radius:4px; width:150px;">
-  </div>
+  .hud-actions {
+    display: flex;
+    gap: 6px;
+    pointer-events: auto;
+  }
+  .hud-btn {
+    padding: 8px 10px;
+    background: rgba(18, 15, 20, 0.9);
+    border: var(--border-gold);
+    color: var(--gold-light);
+    font-size: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .hud-btn.active {
+    background: #7a1212;
+    border-color: #ff6b6b;
+  }
 
-  <div style="font-size:12px; color:var(--gold);">選擇職業：</div>
-  <div class="class-grid" id="class-selector"></div>
-  <div id="class-desc" class="card" style="font-size:12px; color:#ccc; margin-bottom:10px; line-height:1.5;"></div>
+  /* 虛擬搖桿與快捷鍵 */
+  .controls-layer {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    right: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+    z-index: 20;
+  }
+  .dpad {
+    width: 126px;
+    height: 126px;
+    position: relative;
+    pointer-events: auto;
+  }
+  .dpad-btn {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    background: rgba(20, 18, 24, 0.75);
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    color: var(--gold);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 16px;
+    border-radius: 6px;
+  }
+  .dpad-btn:active { background: rgba(212, 175, 55, 0.35); }
+  .d-up { top: 0; left: 42px; }
+  .d-down { bottom: 0; left: 42px; }
+  .d-left { top: 42px; left: 0; }
+  .d-right { top: 42px; right: 0; }
 
-  <div class="card" style="margin-bottom:12px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <span style="color:var(--gold); font-weight:bold;">初始能力值骰子 (總和 75 點 / 單項 5~20)</span>
-      <button class="btn btn-gold" onclick="rollStats()">🎲 重新擲骰</button>
-    </div>
-    <div id="dice-stats-list"></div>
-  </div>
-
-  <button class="btn btn-gold" style="padding:12px; font-size:15px;" onclick="confirmCreateCharacter()">⚔️ 踏入亞丁大陸</button>
-</div>
-
-<!-- 主遊戲介面 -->
-<header>
-  <div class="char-summary">
-    <span class="lvl-badge" id="ui-lvl">Lv.1</span>
-    <div>
-      <div style="font-weight:bold; color:var(--gold-light);" id="ui-name">角色名稱</div>
-      <div style="font-size:11px; color:var(--text-dim);" id="ui-class-morph">聖騎士｜無變身</div>
-    </div>
-  </div>
-  <div class="currency">
-    <span class="adena">💰 <span id="ui-adena">0</span></span>
-    <span class="diamond">💎 <span id="ui-diamond">0</span></span>
-  </div>
-</header>
-
-<div class="bars-container">
-  <div class="bar-wrap">
-    <div class="bar-fill" id="bar-hp" style="background:var(--hp-color); width:100%;"></div>
-    <div class="bar-text" id="text-hp">HP 100 / 100</div>
-  </div>
-  <div class="bar-wrap">
-    <div class="bar-fill" id="bar-shield" style="background:var(--shield-color); width:0%;"></div>
-    <div class="bar-text" id="text-shield">護盾 0 / 0</div>
-  </div>
-  <div class="bar-wrap">
-    <div class="bar-fill" id="bar-mp" style="background:var(--mp-color); width:100%;"></div>
-    <div class="bar-text" id="text-mp">MP 50 / 50</div>
-  </div>
-  <div class="bar-wrap">
-    <div class="bar-fill" id="bar-exp" style="background:var(--exp-color); width:0%;"></div>
-    <div class="bar-text" id="text-exp">EXP 0.00%</div>
-  </div>
-</div>
-
-<div id="game-viewport">
+  .skill-pad {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    pointer-events: auto;
+  }
+  .act-btn {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: rgba(25, 18, 18, 0.88);
+    border: 2px solid var(--gold);
+    color: #fff;
