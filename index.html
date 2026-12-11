@@ -1,95 +1,1301 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><!-- 2026-11-18 安裝版（加入主畫面）：manifest＋iOS 主畫面設定，不加 service worker（避免快取舊版） --><script src="data/asset-storage.js?v=storage2"></script><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#101a19"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="天堂網頁版"><link rel="apple-touch-icon" href="assets/app/icon-180.png"><link rel="icon" href="assets/app/icon-192.png"><link rel="stylesheet" href="mobile.css"><link rel="stylesheet" href="data/entry-screens.css?v=remember1-login-load-fast75-mobile1-slot1-del2-updates1-version-notes1-oil-selection-art2-mobile-portrait-fill1"><link rel="stylesheet" href="data/character-creation.css?v=mobile-touch-drawer79"><link rel="stylesheet" href="data/game-stage.css?v=layout-fix"><link rel="stylesheet" href="data/reference-menu.css?v=panel-ground-input1"><link rel="stylesheet" href="data/reference-skin.css?v=1"><link rel="stylesheet" href="data/game-catalog.css?v=soul-dropdown-scroll68"><link rel="preload" as="image" href="assets/entry/login-clean-background.jpg?v=1" fetchpriority="high"><script defer src="data/login-video.js?v=remember1-login-flash-frame1-cloud1"></script><title>天堂網頁版｜說話之島</title><style>
-*{box-sizing:border-box}body{margin:0;background:#101a19;color:#eef2df;font:15px system-ui}button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,select:focus-visible{outline:3px solid #f8d48c}header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#162320;border-bottom:1px solid #ffffff18}h1{font-size:19px;margin:0;letter-spacing:3px}small{color:#acbbab;font-size:12px}.pill{border:1px solid #708071;border-radius:30px;padding:6px 12px;font-size:12px}.game{height:calc(100dvh - 68px);min-height:410px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#667259 0,#344d3e 40%,#21382f 75%)}.grid{position:absolute;inset:0;opacity:.18;background-image:linear-gradient(30deg,transparent 49.7%,#b8c3a2 50%,transparent 50.3%),linear-gradient(150deg,transparent 49.7%,#b8c3a2 50%,transparent 50.3%);background-size:100px 58px}.path{position:absolute;left:38%;top:-20%;width:18%;height:145%;background:#c5b48a25;transform:rotate(35deg);border-left:2px solid #d0c79c15;border-right:2px solid #d0c79c15}.hud{position:absolute;top:18px;left:20px;width:240px;background:#12231de6;padding:14px;border:1px solid #a2b29340;border-radius:16px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.portrait{width:42px;height:42px;border-radius:12px;background:#bdb595;color:#26392d;display:grid;place-items:center;font-size:23px}.bar{height:8px;background:#ffffff15;border-radius:8px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#b1c786;width:78%}.bar.mana i{background:#79afc9;width:64%}.nav{position:absolute;right:18px;top:18px;display:flex;gap:8px}.nav button,.panel button{background:#172a24ed;border:1px solid #a2b29355;padding:12px 16px;border-radius:12px;min-height:48px}.location{position:absolute;top:92px;right:22px;text-align:right}.location strong{font-size:22px;letter-spacing:4px}.location small{display:block;margin-top:5px}.actor{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);text-align:center;transition:left .12s,top .12s}.actor .body{margin:8px auto;width:38px;height:56px;border-radius:15px 15px 10px 10px;background:linear-gradient(90deg,#a8b7a5,#e2e0be,#8eaa99);box-shadow:0 18px 12px #101a1977;position:relative}.body:before{content:'';position:absolute;width:22px;height:22px;background:#d1ba8c;border:5px solid #657b71;border-radius:50%;top:-16px;left:8px}.body:after{content:'';position:absolute;width:5px;height:48px;background:#e1d8ad;right:-12px;top:2px;transform:rotate(20deg)}.actor small{background:#13271ece;border-radius:20px;padding:4px 10px;color:#e1e8cc}.note{position:absolute;top:47%;left:15%;font-size:12px;color:#d4dfc1a0;max-width:120px;line-height:1.8}.bottom{position:absolute;bottom:22px;left:22px;right:22px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.pad{display:grid;grid-template:repeat(3,45px)/repeat(3,45px);gap:4px;background:#14291f99;padding:9px;border-radius:50%}.pad button{border:0;border-radius:50%;background:#e3e8cb19;font-size:22px}.pad button:nth-child(1){grid-area:1/2}.pad button:nth-child(2){grid-area:2/1}.pad button:nth-child(3){grid-area:2/3}.pad button:nth-child(4){grid-area:3/2}.actions{display:flex;align-items:flex-end;gap:10px}.skill{width:66px;height:66px;background:#182b25e8;border:1px solid #aebd8a88;border-radius:20px;font-size:22px}.skill span,.attack span{display:block;font-size:12px;margin-top:4px}.attack{height:100px;width:100px;border-radius:50%;border:2px solid #e8d5a0;background:#c7b37c;color:#203127;font-size:30px;box-shadow:0 4px 30px #0004}.log{position:absolute;left:205px;bottom:30px;font-size:12px;color:#d5dfc8;max-width:260px;line-height:1.8}.toast{position:absolute;left:50%;top:25%;transform:translateX(-50%);background:#10241fed;padding:12px 22px;border:1px solid #b2c19366;border-radius:40px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}.panel{position:absolute;inset:12% 20%;padding:24px;background:#142620fa;border:1px solid #a9b98b77;border-radius:22px;z-index:4;box-shadow:0 20px 90px #0008;overflow:auto}.panel[hidden]{display:none}.panel h2{margin-top:0;font-size:22px}.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.slot{padding:20px 8px;border:1px solid #ffffff20;border-radius:12px;text-align:center;color:#c3ccb6}.close{float:right}.footer-note{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:10px;white-space:nowrap;color:#c5d0ba88}select{background:#1d3329;padding:10px;border:1px solid #80916e;border-radius:10px}.pulse{animation:pulse .3s}@keyframes pulse{50%{filter:brightness(2);transform:scale(1.12)}}@media(max-width:650px){header{height:52px;padding:0 14px}h1{font-size:15px}.game{height:calc(100dvh - 52px)}.hud{width:180px;padding:10px;left:10px;top:10px}.nav{top:10px;right:10px}.nav button{padding:10px}.location{top:88px;right:14px}.note{display:none}.panel{inset:8% 5%}.bottom{left:10px;right:10px;bottom:22px}.log{left:15px;bottom:190px;max-width:180px}.skill{width:54px;height:58px}.attack{height:82px;width:82px}.actions{gap:5px}.pill{font-size:10px}.pad{grid-template:repeat(3,38px)/repeat(3,38px)}.slots{grid-template-columns:repeat(2,1fr)}}
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>天堂M 離線版 · 聖騎士紀元</title>
+<style>
+  :root {
+    --bg-dark: #0c0e14;
+    --bg-panel: #151924;
+    --bg-card: #1d2332;
+    --bg-hover: #262e42;
+    --gold: #f0c45a;
+    --gold-dim: #9c7a2c;
+    --crimson: #e04856;
+    --emerald: #34d399;
+    --sapphire: #4ea8ff;
+    --amethyst: #b57cff;
+    --shield: #67e8f9;
+    --text: #eef2f7;
+    --muted: #9aa5b8;
+    --border: rgba(240, 196, 90, 0.22);
+  }
 
-.boss-notice{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 58px);left:50%;transform:translateX(-50%);width:min(70vw,34rem);overflow:hidden;pointer-events:none;border:1px solid #a88b46;border-radius:6px;background:#20190fee;color:#ffe6a9;font:600 clamp(12px,2.5vw,16px)/1.5 system-ui}
-.boss-notice[hidden]{display:none}
-.boss-notice span{display:block;width:max-content;min-width:100%;padding:6px 12px;text-align:center;animation:boss-notice-scroll 6s linear both}
-@keyframes boss-notice-scroll{0%{transform:translateX(100%)}20%,75%{transform:translateX(0)}100%{transform:translateX(-100%)}}
-@media(prefers-reduced-motion:reduce){.boss-notice span{animation:none;width:auto}}
-</style><link rel="stylesheet" href="data/area-loot.css?v=1"><link rel="stylesheet" href="data/portable-teleport.css?v=auto-left-position3"><link rel="stylesheet" href="data/party-hud.css?v=2-drawers1"><link rel="stylesheet" href="data/diamond-commerce.css?v=style-video-cards74-ticket-priority1"><link rel="stylesheet" href="data/reference-ui.css?v=item-detail-picture1-discard-quantity1" data-reference-ui><link rel="stylesheet" href="data/warehouse-window.css?v=1-warehouse-tabs1-list-scroll1"><link rel="stylesheet" href="rpg-hud.css" data-hud-style><style>header{display:none!important}.game{height:100dvh!important;min-height:0!important}.grid,.path,#scene-fallback{display:none!important}[hidden]{display:none!important}</style><section id="login-screen" class="entry-screen" aria-label="帳號登入">
-  <div class="entry-stage login-stage">
-    <video class="login-video" poster="assets/entry/login-clean-background.jpg?v=1" src="assets/entry/login-video-v2.mp4?v=1" autoplay muted playsinline preload="auto" aria-hidden="true"></video>
-    <form id="login-form" class="login-card">
-      <h1 class="entry-title">天堂網頁版</h1>
-      <small class="entry-subtitle">說話之島 · 冒險的起點</small>
-      <label for="login-account">帳號</label>
-      <input id="login-account" autocomplete="username" lang="en" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32" required placeholder="輸入測試帳號">
-      <label for="login-password">密碼</label>
-      <input id="login-password" type="password" lang="en" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="72" required placeholder="輸入測試密碼">
-      <label id="login-remember-row"><input id="login-remember" type="checkbox"> 記住帳號</label>
-      <button id="login-submit" type="submit" class="entry-primary" disabled>登入</button>
-      <p id="login-message" class="entry-message" role="status"></p>
-    </form>
-    <p class="entry-note">本機流程展示，請使用測試帳密。尚未連接帳號伺服器，不會儲存密碼。</p>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at top, #1a2033 0%, var(--bg-dark) 65%);
+    color: var(--text);
+    font-family: "Segoe UI", "Noto Sans TC", system-ui, sans-serif;
+    min-height: 100vh;
+    line-height: 1.45;
+  }
+
+  /* 頂部列 */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    background: rgba(14, 17, 26, 0.92);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(8px);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand h1 {
+    font-size: 1.15rem;
+    letter-spacing: 1px;
+    color: var(--gold);
+  }
+  .badge {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.15);
+    color: var(--emerald);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+  }
+  .top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  button {
+    background: linear-gradient(180deg, #2b344b, #1d2333);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, #37425e, #252c40);
+    transform: translateY(-1px);
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  button.primary {
+    background: linear-gradient(180deg, #f3cb6b, #c5952b);
+    color: #161208;
+    font-weight: 700;
+    border-color: #ffe08a;
+  }
+  button.active-bot {
+    background: linear-gradient(180deg, #22c55e, #15803d);
+    color: #fff;
+    border-color: #86efac;
+    font-weight: 700;
+  }
+
+  /* 主佈局 */
+  .container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 320px 1fr 340px;
+    gap: 16px;
+  }
+  @media (max-width: 1180px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+  .panel-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* 角色模組 SVG 區 */
+  .avatar-stage {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: radial-gradient(circle at 35% 30%, rgba(240, 196, 90, 0.14), rgba(12, 14, 22, 0.85));
+    border: 1px solid rgba(240, 196, 90, 0.25);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+  .avatar-meta h2 {
+    font-size: 1.05rem;
+    color: #fff;
+  }
+  .avatar-meta .sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .tag-pill {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 0.72rem;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: rgba(103, 232, 249, 0.14);
+    color: var(--shield);
+    border: 1px solid rgba(103, 232, 249, 0.35);
+  }
+
+  /* 狀態條 */
+  .bar-group { margin-bottom: 8px; }
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    margin-bottom: 3px;
+  }
+  .bar-track {
+    height: 11px;
+    background: #0b0e16;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .bar-fill { height: 100%; transition: width 0.2s ease; }
+  .hp-fill { background: linear-gradient(90deg, #b91c1c, var(--crimson)); }
+  .sh-fill { background: linear-gradient(90deg, #0891b2, var(--shield)); }
+  .mp-fill { background: linear-gradient(90deg, #1d4ed8, var(--sapphire)); }
+  .xp-fill { background: linear-gradient(90deg, #a16207, var(--gold)); }
+
+  /* 屬性與點數分配 */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .stat-item {
+    background: var(--bg-card);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 0.8rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .alloc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-card);
+    padding: 5px 8px;
+    border-radius: 6px;
+    margin-bottom: 5px;
+    font-size: 0.82rem;
+  }
+  .alloc-btn {
+    padding: 2px 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  /* 中央分頁與戰鬥舞台 */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .tab-btn.active {
+    background: linear-gradient(180deg, #f0c45a, #b88924);
+    color: #141006;
+    font-weight: 700;
+    border-color: #ffe299;
+  }
+
+  .battle-arena {
+    background: linear-gradient(180deg, #182034 0%, #101420 100%);
+    border: 1px solid rgba(240, 196, 90, 0.25);
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .combatants {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .combat-box {
+    background: rgba(10, 13, 21, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .vs-badge {
+    font-weight: 900;
+    color: var(--gold);
+    font-size: 1.1rem;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(240, 196, 90, 0.12);
+    border: 1px solid rgba(240, 196, 90, 0.35);
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 10px;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card.equipped {
+    border-color: var(--emerald);
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.3);
+  }
+  .card.locked {
+    opacity: 0.52;
+  }
+  .card-title { font-weight: 700; font-size: 0.9rem; color: #fff; }
+  .card-desc { font-size: 0.76rem; color: var(--muted); }
+
+  /* 輔助外掛與戰鬥紀錄 */
+  .bot-toggle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .log-box {
+    height: 330px;
+    overflow-y: auto;
+    background: #090c13;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.76rem;
+  }
+  .log-line { margin-bottom: 4px; border-bottom: 1px dashed rgba(255,255,255,0.04); padding-bottom: 2px; }
+  .log-time { color: #64748b; margin-right: 4px; }
+  .c-shield { color: var(--shield); }
+  .c-gold { color: var(--gold); }
+  .c-dmg { color: #fca5a5; }
+  .c-skill { color: #c4b5fd; }
+  .c-bot { color: var(--emerald); }
+
+  .formula-note {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: rgba(103, 232, 249, 0.08);
+    border: 1px solid rgba(103, 232, 249, 0.25);
+    font-size: 0.76rem;
+    color: #bae6fd;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>⚔️ 天堂M 離線版 · 聖騎士紀元</h1>
+    <span class="badge">100% 離線單機</span>
   </div>
-</section>
-<section id="selection-screen" class="entry-screen" aria-label="選擇人物" hidden>
-  <div class="entry-stage select-stage">
-    <div class="select-heading"><h1>選擇人物</h1><button id="entry-back" type="button">返回登入</button></div>
-    <div id="character-choices" class="character-choices" aria-label="已建立的人物與空欄位"></div>
-    <div class="selection-info">
-      <div class="selection-options"><div class="selection-name"><strong id="entry-name">尚未建立角色</strong><small id="entry-gender">請先建立角色</small></div><div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px"><button id="entry-updates" type="button" aria-haspopup="dialog">本次更新</button><button id="entry-enter" type="button" class="entry-primary" disabled>進入遊戲</button><button id="entry-new" type="button">建立角色</button><button id="entry-delete" type="button" disabled>刪除角色</button></div></div>
-      <dialog id="entry-updates-dialog" aria-labelledby="entry-updates-title">
-        <h2 id="entry-updates-title">更新內容</h2>
-        <div class="entry-updates-body">
-          <p id="entry-updates-status" role="status"></p>
-          <h3 id="entry-updates-version" hidden></h3>
-          <ul id="entry-updates-list"></ul>
-        </div>
-        <form method="dialog">
-          <button type="submit" autofocus>關閉</button>
-        </form>
-      </dialog>
-      <div class="selection-stats"><div><span>職業</span><strong id="entry-class">—</strong></div><div><span>等級</span><strong id="entry-level">—</strong></div><div><span>生命／魔力</span><strong id="entry-health">—</strong></div><div><span>地區</span><strong id="entry-region">—</strong></div></div>
-      <p id="entry-attributes" class="selected-attributes"></p>
-      <p id="selection-message" class="select-message" role="status">目前沒有角色，請先建立角色。</p>
-      <div class="selection-bottom"><small>角色只儲存在目前瀏覽器，尚未連接正式帳號伺服器。</small></div>
+  <div class="top-actions">
+    <span style="font-size:0.85rem; align-self:center; color:var(--gold);">💰 金幣：<strong id="topGold">0</strong></span>
+    <button onclick="saveGame(true)">💾 立即存檔</button>
+    <button onclick="exportSave()">📤 匯出存檔</button>
+    <button onclick="importSavePrompt()">📥 匯入存檔</button>
+    <button onclick="resetGame()">🔄 重置角色</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 左側：角色模組、屬性與點數 -->
+  <section class="panel">
+    <div class="panel-title">
+      <span>角色狀態與點數</span>
+      <span id="statPointsBadge" style="color:var(--emerald); font-size:0.8rem;">可用點數: 0</span>
     </div>
-  </div>
-</section>
 
-<section id="creation-screen" class="entry-screen" aria-label="建立角色" hidden>
-  <div class="entry-stage creation-stage">
-    <div class="creation-heading"><h1>建立角色</h1><button id="creation-back" type="button">返回選角</button></div>
-    <div class="creation-layout">
-      <div class="creation-preview">
-        <img id="creation-portrait" alt="職業人物預覽">
-        <div id="creation-classes" class="creation-classes" aria-label="選擇職業"></div>
-        <h2 id="creation-class-title">騎士</h2><p id="creation-intro"></p>
+    <div class="avatar-stage">
+      <svg id="charSvg" width="76" height="88" viewBox="0 0 80 92" aria-label="角色模組"></svg>
+      <div class="avatar-meta">
+        <h2 id="charName">冒險者</h2>
+        <div class="sub" id="charClassLabel">聖騎士 · Lv.1</div>
+        <div class="tag-pill" id="charBuffTag">攻擊 30% 轉護盾</div>
       </div>
-      <form id="creation-form" class="creation-form">
-        <label for="creation-name">角色名稱<input id="creation-name" maxlength="12" autocomplete="off" required placeholder="輸入角色名稱"></label>
-        <div class="creation-genders"><button id="creation-male" type="button" aria-pressed="true">男性</button><button id="creation-female" type="button" aria-pressed="false">女性</button><button id="creation-reset" type="button">🎲 重新擲骰</button></div>
-        <div class="creation-points"><span>擲骰次數</span><strong id="creation-remaining">1</strong><span id="creation-total">能力合計 75 / 75</span></div>
-        <div id="creation-stats" class="creation-stats" aria-label="擲骰決定能力"></div>
-        <p id="creation-vitals" class="creation-vitals"></p>
-        <p class="creation-rule">屬性由擲骰決定，可重新擲骰。總和 75，單項最高 20。</p>
-        <p id="creation-message" class="entry-message" role="status"></p>
-        <div class="creation-actions"><button id="creation-submit" type="submit" disabled>建立角色</button></div>
-      </form>
     </div>
-  </div>
-</section>
-<header><div><h1>冒險手札 <small>TOUCH EDITION</small></h1></div><span class="pill">介面原型 · 離線展示</span></header><main class="game" inert><img hidden id="scene-fallback" src="assets/talking-island/village-start.jpg" alt="說話之島村莊場景" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none"><style>.grid,.path{display:none!important}</style><div class="grid"></div><div class="path"></div><section class="hud"><div class="row"><div class="portrait">♜</div><div><strong id="className">騎士</strong><br><small>Lv. 1　初次冒險</small></div><button class="pill" style="background:transparent" id="roles">切換</button></div><div class="bar"><i id="hp"></i></div><div class="bar mana"><i id="mp"></i></div><div class="row" style="margin-top:6px"><small id="hpText">HP 78 / 100</small><small id="mpText">MP 64 / 100</small></div></section><nav class="nav"><button data-panel="bag">背包</button><button data-panel="settings">設定</button></nav><div class="location"><small>探索區域 / 01</small><strong>新手之境</strong><small>場景與角色為介面佔位示意</small></div><div class="note">讓畫面留給冒險。<br>常用操作，拇指就能抵達。</div><div class="actor" id="actor" hidden><small id="actorName">冒險者 · 騎士</small><div class="body"></div></div><div class="toast" role="status" id="toast"></div><div class="bottom"><div class="pad" aria-label="移動方向"><button data-move="0,-1" aria-label="向上">↑</button><button data-move="-1,0" aria-label="向左">←</button><button data-move="1,0" aria-label="向右">→</button><button data-move="0,1" aria-label="向下">↓</button></div><div class="actions"><button class="skill" id="heal">✚<span>藥水 <b id="potions">10</b></span></button><button class="skill" id="magic">✧<span>技能</span></button><button class="attack" id="attack">⚔<span>攻擊</span></button></div></div><div class="log" id="log">歡迎來到手機介面展示。<br>方向鍵可移動示意角色；尚未連接遊戲。</div><div class="footer-note">原始遊戲素材待解析接入 · 當前操作僅為本機示範</div><section class="panel" id="panel" hidden><button class="close" id="close">關閉 ✕</button><div id="panelContent"></div></section></main><script defer src="data/power-saving.js?v=1-dpr1-idle31-steady1"></script><script defer src="data/perf-hud.js?v=4"></script><script defer src="data/core.js?v=20261105-clean17"></script>
-<script defer src="data/sprite-movement-data.js?v=20261105-clean17"></script><script defer src="data/movement-config.js?v=npc-combat-attack-priority1-third-speed3"></script><script defer src="data/player.js?v=class-stats1"></script><script defer src="data/player-gear-recovery.js?v=1"></script><script defer src="data/equipment-sets.js?v=collection-unlock1"></script><script defer src="data/player-ability-data.js?v=world-skill-audit82"></script><script defer src="data/player-ability-rules.js?v=spell-effects87-magic-helm1-helm-bag1-hit-heal1-statpoints1-oil-ten1-core-skill-review1-kiringku-magic1"></script><script defer src="data/player-ranged-rules.js?v=spell-effects87-weight-stack-bow1"></script><script defer src="data/player-class-stats.js?v=spell-effects87-inn1-dkbonus1-oil-parasol-rules1-parasol-review1-dex-melee1-transform-sp1"></script>
-<script defer src="data/notifications.js?v=menu1-boss-notices1"></script>
-<script defer src="data/panels.js?v=multi-windows1"></script>
-<script defer src="data/combat.js?v=player-skills1"></script>
-<script defer src="data/input.js?v=smooth-death1"></script>
-<script defer src="data/talking-island-data.js?v=tdj-map0-1"></script>
-<script defer src="data/island-scene-data.js?v=20261105-clean17"></script>
-<script defer src="data/mainland-scene-data.js?v=legacy-scene-collision2"></script><script defer src="data/scene-renderer.js?v=map-cache1-dpr1"></script>
-<script defer src="data/world-maps.js?v=dungeon1-classic-dream1"></script><script defer src="data/navigation.js?v=region-background1-hunt-anchor1"></script><script defer src="data/mobile-controls.js?v=smooth-home1-support1"></script>
-<script defer src="data/rpg-hud.js?v=20261105-clean17"></script>
-<script defer src="data/character-data.js?v=20261105-clean17"></script><script defer src="data/character-action-data.js?v=20261105-clean17"></script><script defer src="data/extra-class-data.js?v=2"></script><script defer src="data/dark-elf-data.js?v=1"></script>
-<script defer src="data/character-renderer.js?v=unified-walk-scale1"></script>
-<script defer src="data/character-motion.js?v=20261105-clean17"></script>
-<script defer src="data/character-action-fallbacks.js?v=2"></script><script defer src="data/character-actions.js?v=map-cache1-mirror2-canvas1-dmgnum1-dkattack1-transcendent1-red-parasol-death1-oil-parasol1-oil-parasol-rules1-alt-swing1-combat-cast1-death-exp1"></script><script defer src="data/class-creation-data.js?v=dice-creation1-fair-dice1-oil-parasol1-oil-parasol-rules1-oil-selection-art2-oil-all-armor1"></script><script defer src="data/character-store.js?v=creation-cap20-oil-parasol1"></script><script defer src="data/character-creation.js?v=mobile-touch-drawer79-fair-dice1-oil-parasol1-oil-parasol-rules1"></script><script defer src="data/entry-flow.js?v=remember1-login-video2-daily1-mobile1-slot1-load1-del2-enchant-loot1-fair-dice1-statpoints1-updates1-live-notes1-version-notes1-restored-vitals1-equipment-no-stack1-oil-parasol1-oil-parasol-rules1-oil-selection-art1-panacea-oil-items1-repair-shop1-exp-curve2-stat-cap35-paid-gacha1-email-roster1-checkpoint1"></script>
-<script defer src="data/interface-catalog.js?v=client-pictures1-army-boxes-20261129"></script>
-<script defer src="data/item-use-data.js?v=20261105-clean17-inventory250-bag200"></script>
-<script defer src="data/db-native-catalog.js?v=1-lastabad-boxes1-darkelf-weapon1-army-boxes-20261129"></script><script defer src="data/giran-crafting-data.js?v=1-fire-axe2"></script><script defer src="data/item-properties.js?v=craft-properties25-equipment-details1-weight-units1-weight-stack-bow1-stack-zero1-pants1-weapon-attr1-parasol-review1-no-level1-oil-all-armor1-panacea-oil-items1-parasol-shield-gear2-dragon-egg-stack1-hatchling-eggs1-quest-stack1"></script><script defer src="data/extra-doll-items.js?v=1"></script><script defer src="data/daily-items.js?v=1-raffle-ticket1"></script><script defer src="data/blessed-item-names.js?v=identify40"></script><script defer src="data/item-icon-overrides.js?v=craft-icons50-evil-element1-ancient-chest-alpha1-weapon-icons1-armor-icons1-etc-icons1"></script><script defer src="data/blessed-item-icons.js?v=2-cursed-scrolls"></script><script defer src="data/wuhun-item-icons.js?v=1-crystal1"></script><script defer src="data/book-icons.js?v=1"></script><script defer src="data/db-active-settings.js?v=8-fire-proc1-sky-drops1-gloves1-sky-mars1-no-mars9craft1-mars-forge1-lastabad-boxes1-forgotten-fire1-remove-rewards1-hammer-drop1-dream-drops2-weapon-magic1-fire-bow-drain1"></script><script defer src="data/satiety.js?v=login-satiety-combat66"></script><script defer src="data/level10-potion-data.js?v=purple-potion80-exp-icon1"></script><script defer src="data/weapon-blessing.js?v=20261130a-soul-title1"></script><script defer src="data/oil-parasol-rules.js?v=1-parasol-review1-no-level1-oil-books1-oil-ten1-oil-icons-dream-stats1-dex-melee1-oil-shield-recharge2-parasol-shield-gear2-shield-level-wis1"></script><script defer src="data/owned-inventory.js?v=spell-effects87-enchant-loot1-stone-refine1-stone-cd1-heal-batch1-doll-discard1-weapon-soul1-sell-guard1-tower1-layer-order1-weight-stack-bow1-curse-removal1-doll-trade1-warehouse-item1-warehouse-ui1-collection-family1-equipment-no-stack1-pants1-discard-quantity1-weapon-attr1-typed-wp-scrolls1-oil-parasol1-oil-parasol-rules1-parasol-review1-oil-all-armor1-panacea-oil-items1-weapon-blessing-20261129b-armor-blessing1-bag200-repair-preserve1-soul-title1-bag-type1-hatchling-eggs1-split-cast-material1-stat-cap35-blessed-drop1-arrow-count1-raffle-ticket1-ticket-priority1-gm-live1-enchant-cap15"></script><script defer src="data/item-identify.js?v=1-blessed-drop1"></script>
-<script defer src="data/inventory-tools.js?v=auto-sell1-doll-discard1-discard-quantity1"></script><script defer src="data/classic-panels.js?v=collection-unlock1-doll1-support1-doll-discard1-gear-scroll1-weapon-soul1-equipment-details1-weight-units1-bag-enchant1-detail-persist1-compact-close1-pants1-fire-proc1-weapon-attr1-item-name-style1-blessed-rainbow-outline3-oil-parasol-rules1-oil-books1-bag-enchant1-single-fullsize1-oil-cast-feedback1-oil-cast-queue1-skill-description1-all-skill-descriptions1-panacea-oil-items1-weapon-blessing-20261129b-blessing-outline1-armor-blessing1-soul-title1-weapon-magic1-use-all-boxes1-stat-cap35-arrow-count1-enchant-cap15"></script>
-<script defer src="data/reference-hud.js?v=darkelf-art2-support1-parasol-face1"></script><script defer src="data/reference-menu.js?v=merc53-swap1-orb-only1"></script><script defer src="data/reference-skin.js?v=merc53"></script><script defer src="data/game-catalog-data.js?v=20261205b"></script><script defer src="data/doll-dedup.js?v=20261205d"></script><script defer src="data/doll-evolution.js?v=20261205b"></script><script defer src="data/transform-cards-data.js?v=new-balrog38-ken1-sinis1-tower1-noskel-wken1"></script><script defer src="data/monster-action-index.js?v=1"></script><script defer src="data/morph-weapon-data.js?v=1"></script><script defer src="data/death-knight-layer-data.js?v=1"></script><script defer src="data/death-knight-original-data.js?v=1"></script><script defer src="data/original-polymorph-extra-data.js?v=3"></script><script defer src="data/bow-attack-data.js?v=1"></script><script defer src="data/doll-walk-data.js?v=1"></script><script defer src="data/monster-actions.js?v=nofx47-fire-matte1-fire-alpha2-lightning-matte1-lightning-alpha1-parasol-review1-doll-walk1"></script><script defer src="data/island-monster-data.js?v=native-source1-sky-stats1-newtower-boss-names1-reaper-balance1-thebes-tikal1"></script><script defer src="data/removed-npcs.js?v=2-fishing1"></script><script defer src="data/dungeon-monster-data.js?v=new-dungeons11-ivory47-newtower1-boss2-oldtower10f1-reaper-dk1-oldtower-bosses1-newtower-boss-names1-dream-island2-classic-dream1-thebes-tikal1-ivory8-1-crystal-caves1-hatchling-eggs1"></script><script defer src="data/custom-monster-frames.js?v=forgotten-new1-newtower1-boss2-newtower-native-looks1-abyss12637"></script><script defer src="data/npc-clothes-data.js?v=1"></script><script defer src="data/monster-layer-data.js?v=1"></script><script defer src="data/monster-death-data.js?v=1"></script><script defer src="data/island-npc-ai.js?v=spell-effects87-haste-slow1-oil-ten1-classic-dream1-parasol-fx1"></script><script defer src="data/teleporter-data.js?v=1"></script><script defer src="data/oil-parasol-effects.js?v=1"></script><script defer src="data/island-monsters.js?v=spell-effects87-dpr1-bot2-near1-redraw1-support1-skillfx1-dmgnum1-enchantfx1-stall-arrow1-boss1-phoenix-alpha1-elemental-alpha1-dream-bosses1-oil-ten1-classic-dream1-dream-glow1-darkelf-weapon1-dream-ghost-body1-dream-levels1-oil-icons-dream-stats1-red-weapon-hit1-ivory8-1-weapon-magic1-parasol-fx1-illusion-cubes1-boss-notices1-fire-egg-screen1-party-potions1"></script><script defer src="data/damage-numbers.js?v=1-red-weapon-hit1"></script><script defer src="data/npc-context.js?v=utility-ai24"></script><script defer src="data/fake-player-brain.js?v=utility-ai24"></script><script defer src="data/fake-player-autonomy.js?v=pass-by51-party-gear1"></script><script defer src="data/fake-players.js?v=spell-effects87-density0-support1-stall-arrow1-red-counter1-party-gear1-merc-snapshot1-party-assist2-party-potions1"></script><script defer src="data/island-combat.js?v=login-satiety-combat66-assist4-reach1-kill1-autolock1-boss-proc1-enchantfx1-red-counter1-auto-actions1-weapon-attr1-hunt-anchor1-parasol-review1-core-skill-review1-darkelf-weapon1-oil-cast-queue1-double-break20-red-weapon-hit1-combat-cast1-weapon-magic1-avalon-axe1-fire-axe2-oil-shield-recharge2-kiringku-magic1"></script><script defer src="data/extra-transform-cards-data.js?v=nofx47-ken1-tower1-noskel"></script><script defer src="data/red-parasol-transform.js?v=4-oil-parasol1-oil-ten1-class-only1-live-atlas1-rear1-cast2-sword6-alternate1-speed840"></script><script defer src="data/purple-guard-cards.js?v=purple-guards35"></script><script defer src="data/removed-transform-cards.js?v=remove-legend45-rm17-tower1-ken0-sinis0"></script><script defer src="data/transform-weapon-rules.js?v=bow-animation1"></script><script defer src="data/death-knight-card-bonuses.js?v=2"></script><script defer src="data/transcendent-card-bonuses.js?v=4"></script><script defer src="data/transform-rarity.js?v=grades55-balrog1-sinis-tower1-wken1-green2-blue1-transcend1-sinis5-myth3-attack-tiers1-transform-sp1"></script><script defer src="data/transform-cards.js?v=nofx47-balrog1-ken1-tower1-rename3-attack-phase1-fire-matte1-fire-alpha2-dkbonus1-necklace1-pants1-red-parasol-death1-scale1-oil-parasol1-parasol-review1-alt-swing1-transform-fusion1-paid-gacha1-beta-assets1-cloud-collection1"></script><script defer src="data/equipment-collection.js?v=collection-unlock1-collection-family1-obtainable1-locked-chests1"></script><script defer src="data/game-catalog.js?v=soul-refine-fusion67-book-toolbar1-enchantfx1-weapon-soul1-stagecards1-evolve1-dkbonus1-parasol-art1-no-free-stones1-doll-fusion-preview1-doll-fusion1-transform-fusion1"></script><script defer src="data/doll-portrait-overrides.js?v=20261205b"></script><script defer src="data/tdj-systems-data.js?v=wuhun-gilr50-proc1-stone-art1-enchant-rates1"></script><script defer src="data/wuhun-boss-loop-data.js?v=1"></script><script defer src="data/wuhun-boss-gesture-data.js?v=1"></script><script defer src="data/wuhun-auto-data.js?v=wuhun-body1"></script><script defer src="data/wuhun-more-effects.js?v=1"></script><script defer src="data/wuhun-auto-cast.js?v=long-pause1"></script><script defer src="data/soul-ring-visuals.js?v=character-effects26"></script><script defer src="data/tdj-systems.js?v=20261205b-beta-assets1-cloud-collection1"></script><script defer src="data/doll-item-icons.js?v=1"></script><script defer src="data/doll-effects.js?v=20261205d"></script><script defer src="data/soul-rings.js?v=login-satiety-combat66"></script><script defer src="data/music-zones-data.js?v=1"></script><script defer src="data/island-music.js?v=zones1-login1-iosfade1-mute1-extra1-guard1-mobile1"></script><script defer src="data/combat-sound-data.js?v=2"></script><script defer src="data/combat-sound.js?v=webaudio1"></script><script defer src="data/island-npc-service-data.js?v=1-honor4000-no-solvent1"></script><script defer src="data/native-npc-dialog-data.js?v=barrier-scroll1-1-honor4000-no-solvent1-cake-price1"></script><script defer src="data/native-npc-dialogs.js?v=wis-party-heal84-inn2-warehouse-tabs1"></script>
-  <script defer src="data/inn.js?v=2-inn-buff1"></script><script defer src="data/island-npc-services.js?v=no-craft-npc1-doll-trade1-warehouse-item1-warehouse-ui1-skillbook-sell1-class-book-sell2"></script><script defer src="data/warehouse-window.js?v=1-warehouse-tabs1-item-name-style1-oil-parasol1-oil-parasol-rules1-soul-title1-gm-live1-list-scroll1"></script><script defer src="data/player-skill-data.js?v=1"></script><script defer src="data/extra-class-skills.js?v=1-oil-parasol-rules1-oil-books1"></script><script defer src="data/darkelf-skills.js?v=1"></script><script defer src="data/elf-skills-6.js?v=1"></script><script defer src="data/player-skill-icons.js?v=teleport-icon37-spell5"></script><script defer src="data/group-healing.js?v=1"></script><script defer src="data/player-skill-descriptions.js?v=1-double-break20-illusion-cubes1"></script><script defer src="data/player-skills.js?v=20261205-aoe1"></script><script defer src="data/auto-magic.js?v=1-oil-parasol1-oil-parasol-rules1"></script><script defer src="data/kill-reward-data.js?v=native-source1-weekend-rewards1-exp-curve2"></script><script defer src="data/class-skill-drops.js?v=2-warrior-skills1-lightfoot1"></script><script defer src="data/removed-items.js?v=obtain-cleanup54-soulstone1-shop1-sealed-drop1-fantasy-remove1-weapon-retire2-no-honor1-remove-rewards1-remove-collect-rune1-dragon-scroll-removal1-cake-sources1"></script><script defer src="data/player-progression.js?v=economy-award-audit81-offline1-dollpotion1-tower1-sealed-drop1-forgotten-fire2-dream-gold1-meister-chimera1-weekend-rewards1-death-exp1-exp-curve2-boss-weapon-recipes1"></script><script defer src="data/offline-idle-reminder.js?v=1"></script><script defer src="data/offline-idle.js?v=3-dream-levels1"></script><script defer src="data/player-growth-data.js?v=darkelf1-oil-parasol-rules1"></script><script defer src="data/player-growth.js?v=combat-audit1-statpoints2-oil-parasol1-oil-parasol-rules1-panacea-oil-items1-stat-cap35"></script><script defer src="data/database/manifest.js?v=1"></script><script defer src="data/game-database.js?v=1"></script><script defer src="data/db-game-rules.js?v=level10-potion76-craftrm1-elfcraft1-dragon-cave-drops1-ancient-chest1-weight-stack-bow1-giran-craft1-fantasy-remove1-fire-proc1-weapon-retire2-lastabad-boxes1-remove-collect-rune1-boss-proof1-recipe-removals3-oil-parasol1-oil-parasol-rules1-parasol-review1-oil-books1-bamute1-mark-box-meister1-spirit-box1-elixir30-no-refund1-panacea-oil-items1-oil-drops2-weapon-blessing-20261129b-army-boxes-20261129-gran-kain-tear1-blessing-drop1-weapon-magic1-no-war-mars1-no-peak-weapons1-avalon-axe1-fire-axe2-boss-weapon-recipes1-boss-enchant-drop1-remove-armor-recipes1-remove-runes1-native-craft1-reforge1-locked-chests1-boss-supplies1-boss-equipment1-tower-boss-search1-summon-ring-craft1-black-elder-craft1-use-all-boxes1-boss-stone-craft2000-raffle-sources1"></script><script defer src="data/weapon-magic.js?v=20261201a-avalon-axe1-fire-axe2"></script><script defer src="data/cloud-account-config.js?v=shared-project3-cloud-economy1-cloud-progress1-progress-test-on1-beta-assets1-account-warehouse1-checkpoint1-assets-test-on1-checkpoint-test-on1-merc-switch2-gm-broadcast1-gm-delivery1"></script><script defer src="data/local-server-client.js?v=merc53-no-save-export1-oil-parasol1-email-roster1-shared-project1-online-safety1"></script><script defer src="data/cloud-account.js?v=email-roster1-shared-project2-cloud-economy1-cloud-progress1-beta-assets1-account-warehouse1-checkpoint1-cloud-collection1-cloud-merc1-daily-wallet2-cloud-hire1-merc-switch1-merc-private1-gm-broadcast1-wallet-refresh1-mall-bag1-daily-doll1-skills-sync1-gold-recruit1-cloud-mission1-character-safety1-gm-delivery1-gm-live1-online-safety2-online-vitals1-gm-marquee1"></script><script defer src="data/native-potions.js?v=single-status-row69-inn-buff1-mobile-wrap1-ancient-white-delay1-buff-ten1-buff-grid-fix1-haste-slow1-elf-wafer1-doll-buff-sync1-buff-details1-doll-buff-portrait1-third-speed3-illusionist-wisdom1-oil-parasol1-oil-parasol-rules1-oil-potions1-panacea-oil-items1-wisdom-illusion1"></script><script defer src="data/quick-slots.js?v=wheel2-narrow3-support1-oil-parasol-rules1-oil-cast-queue1-skill-description1-orb-only1"></script><script defer src="data/quick-slot-settings.js?v=1"></script><script defer src="data/background-play.js?v=quick-home1"></script><script defer src="data/bag-details.js?v=multi-windows1-equipment-details1-detail-front1-detail-persist1-compact-close1"></script><script defer src="data/map-region-labels.js?v=1"></script><script defer src="data/map-overview.js?v=dungeon1"></script><script defer src="data/teleport-map-rules.js?v=quick-home1"></script><script defer src="data/teleport-scrolls.js?v=dungeon1"></script>
-<script defer src="data/tower-scrolls.js?v=tower2-no-charm-oldtower10f1"></script><script defer src="data/npc-effect-data.js?v=1"></script><script defer src="data/potion-effect-data.js?v=all-potions2"></script><script defer src="data/skill-effect-data.js?v=1"></script><script defer src="data/sword-array-effect.js?v=20261205d"></script><script defer src="data/npc-effect-renderer.js?v=all-potions2"></script><script defer src="data/screen-settings.js?v=1-portrait3-notch1-bots0"></script><script defer src="data/bookmarks.js?v=dungeon1"></script><script defer src="data/floating-windows.js?v=1-bagwide1-frameonly2-detail-front1-detail-persist1-discard-quantity1-bag-enchant1-single-fullsize1"></script><script defer src="data/teleporter-services.js?v=1"></script><script defer src="data/auto-sell-data.js?v=1"></script><script defer src="data/shop-economy.js?v=1-skillbook-sell1-class-book-sell2"></script><script defer src="data/auto-sell.js?v=20261206-quantity1"></script><script defer src="data/auto-potion.js?v=healing-skill-fix83-two-heal1-heal-order1-magic-helm1-direct-heal1"></script><script defer src="data/assist-system.js?v=20261206-all-loot1-cake-sources1"></script><script defer src="data/item-effects.js?v=spell-effects87-gear-scroll1-curse-removal1-accessory-enchant1-weapon-attr1-oil-parasol-rules1-parasol-review1-mark-box-meister1-meister-chimera1-blessed-jump1-bag-enchant1-weapon-blessing-20261129b-parasol-enchant1-combat-cast1-soul-title1-enchant-cap15"></script><script defer src="data/player-stall.js?v=5-stall-arrow1"></script><script defer src="data/crafting-window.js?v=no-phantom-scroll58-soulcraft1-elfcraft1-mars-forge1-equipment-tabs1-parasol-review1-weapon-blessing-20261129b-remove-runes1-native-chests1"></script><script defer src="data/level-quest-data.js?v=11"></script><script defer src="data/level-quest-frames.js?v=5"></script><script defer src="data/level-quests.js?v=2-oil-parasol1-oil-parasol-rules1"></script><script defer src="data/native-combat-rules.js?v=spell-effects87-level-damage1-oil-icons-dream-stats1-parasol-fx1"></script><script defer src="data/navigation-connectivity-data.js?v=native-source1"></script><script defer src="data/navigation-connectivity.js?v=dungeon1"></script><script defer src="data/native-collision-data.js?v=1"></script><script defer src="data/native-dungeon-maps.js?v=newtower-2-10-oldtower10f1-dream-island1-thebes-tikal1-ivory8-1-crystal-caves1"></script><script defer src="data/native-collision.js?v=dungeon1"></script><script defer src="data/native-world-worker.js?v=4"></script><script defer src="data/region-background-index.js?v=newtower-2-10-oldtower10f1-dream-island1-thebes-tikal1-ivory8-1-crystal-caves1"></script><script defer src="data/region-background.js?v=1-dpr1-retry2-tikal-cover1"></script><script defer src="data/native-world.js?v=region-background1-dpr1-cover1"></script><script defer src="data/dungeon-portals.js?v=ivory-stairs3-safe-landing1"></script><script defer src="data/dungeon-minimaps.js?v=ivory-4-7-1-oldtower10f1-ivory8-1-crystal-caves1"></script><script defer src="data/dungeon-minimap.js?v=1"></script><script defer src="data/skill-utilities.js?v=spell-effects87-combat-cast1"></script><script defer src="data/class-buffs.js?v=20261205-aoe1"></script><script defer src="data/summons.js?v=spell-effects87-support1-oil-ten1-classic-dream1-panther3049-parasol-fx1-hatchling-eggs1"></script><script defer src="data/native-player-panels.js?v=1-doll1"></script><script defer src="data/character-bag-panels.js?v=spell-effects87-bag-delete1-bag-scroll1-weight-units1-bag-enchant1-hit-heal1-statpoints1-pants1-inventory250-soul-title1-stat-cap35"></script><script defer src="data/orb-hud.js?v=round-menu18-compact2-chat2-hide-phone-crystals1-orb-only1-oil-shield-hud1"></script><script defer src="data/overhead-bars.js?v=player-name-only5-canvas1"></script><script defer src="data/settings-panel.js?v=power-saving1-perf2-no-save-export1-dmgnum1-text-scale1-orb-only1"></script><script defer src="data/npc-social.js?v=spell-effects87-party-gear1-party-assist2-party-potions1"></script><script defer src="data/wuhun-gacha-data.js?v=1-free1-paid-gacha1-ticket-priority1"></script><script defer src="data/doll-gacha-data.js?v=20261205b-paid-gacha1"></script><script defer src="data/diamond-shop-data.js?v=1"></script><script defer src="data/diamond-commerce.js?v=remove-diamond-products77-repair-shop1-bag200-paid-gacha1-raffle-ticket1-ticket-priority1-cloud-economy1-cloud-collection1-wallet-display1-wallet-refresh1-mall-bag1-exchange-ticket1-online-safety1"></script><script defer src="data/mercenary-data.js?v=1-repair-shop1-free-missions1-raffle-sources1-merc-private1-fixed-mission1-gold-recruit1"></script><script defer src="data/mercenary.js?v=mercenary-mission-tab78-notify1-free-missions1-token-payment1-token-button1-cloud-merc1-merc-snapshot1-cloud-hire1-merc-switch1-mission-nav1-mission-preview1-merc-private1-board-four1-diamond-label1-fixed-mission1-wallet-refresh1-mall-bag1-shared-diamond-display2-gold-recruit1-cloud-mission1-online-safety1-class-portrait1"></script><script defer src="data/portable-teleport-data.js?v=hunt-groups2-no-newgludin-oldtower10f2-no-rifts1-forgotten-fire1-remove-rewards1-hammer-drop1-dream-island2-classic-dream1-thebes-tikal1-fee2-crystal-caves1"></script><script defer src="data/portable-teleport.js?v=forgotten-islands1-dragon-cave-drops1-groups1-giran-craft1-dream-levels1-oil-icons-dream-stats1-oil-drops1-thebes-tikal1-altar-key-use1-safe-landing1-oil-book-locations1"></script><script defer src="data/area-loot.js?v=1-dream-levels1-oil-icons-dream-stats1"></script><script defer src="data/party-hud.js?v=2-drawers1"></script><script defer src="data/daily-quests.js?v=4-boss-one1-shark1-free-missions1-raffle-sources1-chest-rewards1-daily-wallet1"></script><script defer src="data/quest-tracker.js?v=mobile-touch-drawer79-daily-wallet2-daily-merc-credit1"></script><script defer src="data/player-appearance.js?v=1"></script><script defer src="data/app-update.js?v=3"></script></html>
 
+    <div class="bar-group">
+      <div class="bar-label"><span>❤️ 生命 (HP)</span><span id="hpText"></span></div>
+      <div class="bar-track"><div id="hpBar" class="bar-fill hp-fill"></div></div>
+    </div>
+    <div class="bar-group">
+      <div class="bar-label"><span>🛡️ 護盾 (Shield)</span><span id="shText"></span></div>
+      <div class="bar-track"><div id="shBar" class="bar-fill sh-fill"></div></div>
+    </div>
+    <div class="bar-group">
+      <div class="bar-label"><span>💧 魔力 (MP)</span><span id="mpText"></span></div>
+      <div class="bar-track"><div id="mpBar" class="bar-fill mp-fill"></div></div>
+    </div>
+    <div class="bar-group">
+      <div class="bar-label"><span>✨ 經驗 (EXP)</span><span id="xpText"></span></div>
+      <div class="bar-track"><div id="xpBar" class="bar-fill xp-fill"></div></div>
+    </div>
+
+    <div class="stat-grid" id="derivedStats"></div>
+
+    <div style="font-size:0.82rem; color:var(--gold); margin:8px 0 6px; font-weight:700;">基礎屬性分配</div>
+    <div id="allocContainer"></div>
+
+    <div class="formula-note">
+      <strong>核心公式：</strong><br/>
+      • 每次攻擊造成傷害的 <strong>30%</strong> 轉化為護盾<br/>
+      • 護盾上限 = <code>(初始精神 + 等級) × 等級 / 2</code> + 精神加成<br/>
+      • <strong>敏捷(DEX)</strong>：+攻擊點數、+命中、+暴擊<br/>
+      • <strong>精神(WIS)</strong>：+魔法防禦、+護盾值
+    </div>
+  </section>
+
+  <!-- 中央：戰鬥舞台、職業/地圖/技能/變身/娃娃 -->
+  <section class="panel">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('battle', this)">⚔️ 戰鬥與地圖</button>
+      <button class="tab-btn" onclick="switchTab('class', this)">👑 職業選擇 (含聖騎士)</button>
+      <button class="tab-btn" onclick="switchTab('skills', this)">✨ 自動習得技能</button>
+      <button class="tab-btn" onclick="switchTab('morph', this)">🦋 變身系統</button>
+      <button class="tab-btn" onclick="switchTab('doll', this)">🧸 魔法娃娃</button>
+    </div>
+
+    <!-- 分頁 1: 戰鬥與地圖 -->
+    <div id="tab-battle">
+      <div class="battle-arena">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <span style="font-size:0.8rem; color:var(--muted);">當前地圖：</span>
+            <strong id="currentMapName" style="color:var(--gold);">說話之島</strong>
+            <span id="currentMapRange" style="font-size:0.78rem; color:var(--muted); margin-left:6px;"></span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="primary" onclick="playerAttack()">⚔️ 普通攻擊</button>
+            <button onclick="drinkPotion('hp')">🧪 喝紅水</button>
+            <button onclick="drinkPotion('mp')">🔷 喝藍水</button>
+            <button onclick="respawnOrHeal()">⛪ 聖殿回滿</button>
+          </div>
+        </div>
+
+        <div class="combatants">
+          <div class="combat-box">
+            <div style="font-weight:700; color:var(--gold);" id="pCombatTitle">聖騎士</div>
+            <div style="font-size:0.78rem; color:var(--muted);" id="pCombatSub"></div>
+          </div>
+          <div class="vs-badge">VS</div>
+          <div class="combat-box" id="mobBox">
+            <div style="font-weight:700; color:#fda4af;" id="mCombatTitle">哥布林</div>
+            <div class="bar-track" style="margin:6px 0;"><div id="mHpBar" class="bar-fill hp-fill"></div></div>
+            <div style="font-size:0.78rem; color:var(--muted);" id="mCombatSub"></div>
+          </div>
+        </div>
+
+        <div id="skillBar" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+
+      <div style="font-size:0.85rem; font-weight:700; color:var(--gold); margin-bottom:8px;">🗺️ 世界地圖切換</div>
+      <div class="cards-grid" id="mapGrid"></div>
+    </div>
+
+    <!-- 分頁 2: 職業選擇 -->
+    <div id="tab-class" style="display:none;">
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+        切換職業會保留等級與金幣，並套用該職業初始屬性與專屬模組（<strong>聖騎士</strong>參考魔獸世界血精靈外觀）。
+      </p>
+      <div class="cards-grid" id="classGrid"></div>
+    </div>
+
+    <!-- 分頁 3: 技能 -->
+    <div id="tab-skills" style="display:none;">
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+        技能會隨角色<strong>等級</strong>自動習得，達到等級需求即可在戰鬥中施放（或由輔助外掛自動施放）。
+      </p>
+      <div class="cards-grid" id="skillGrid"></div>
+    </div>
+
+    <!-- 分頁 4: 變身系統 -->
+    <div id="tab-morph" style="display:none;">
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+        變身可提升攻擊速度、攻擊力與暴擊率，並改變角色外框與光環表現。
+      </p>
+      <div class="cards-grid" id="morphGrid"></div>
+    </div>
+
+    <!-- 分頁 5: 魔法娃娃 -->
+    <div id="tab-doll" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <span style="font-size:0.82rem; color:var(--muted);">召喚魔法娃娃獲得被動屬性加成；也可花費 500 金幣進行娃娃召喚抽卡解鎖。</span>
+        <button class="primary" onclick="summonDollGacha()">🎲 召喚娃娃 (500 金幣)</button>
+      </div>
+      <div class="cards-grid" id="dollGrid"></div>
+    </div>
+  </section>
+
+  <!-- 右側：天堂M 輔助外掛 & 戰鬥紀錄 -->
+  <section class="panel">
+    <div class="panel-title">
+      <span>🤖 輔助外掛控制台</span>
+      <button id="botMasterBtn" onclick="toggleBotMaster()">啟動掛機</button>
+    </div>
+
+    <div class="bot-toggle-grid" id="botOptions"></div>
+
+    <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted); margin-bottom:8px;">
+      <span>紅水: <strong id="hpPotCount" style="color:#fca5a5;">20</strong></span>
+      <span>藍水: <strong id="mpPotCount" style="color:#93c5fd;">20</strong></span>
+      <button style="padding:2px 8px; font-size:0.75rem;" onclick="buyPotions()">🛒 補給藥水 (100G)</button>
+    </div>
+
+    <div class="panel-title" style="margin-top:6px;">
+      <span>📜 即時戰鬥與系統紀錄</span>
+      <button style="padding:2px 8px; font-size:0.74rem;" onclick="clearLogs()">清除</button>
+    </div>
+    <div class="log-box" id="logBox"></div>
+  </section>
+</div>
+
+<script>
+const SAVE_KEY = "lineage_m_offline_paladin_v1";
+
+const CLASSES = {
+  paladin: {
+    id: "paladin",
+    name: "聖騎士",
+    theme: "血精靈聖光模組 · 護盾專精",
+    desc: "參考魔獸世界血精靈模組（金色長髮、翡翠雙瞳、緋金聖印板甲）。攻防兼備，擅長將攻擊傷害轉化為高額護盾。",
+    baseStats: { str: 16, dex: 13, con: 15, int: 10, wis: 15, cha: 12 },
+    hpPerLv: 26,
+    mpPerLv: 12,
+    atkMult: 1.15,
+    hairColor: "#f7c948",
+    eyeColor: "#10b981",
+    armorColor: "#991b1b",
+    trimColor: "#fbbf24",
+    haloColor: "#fde68a"
+  },
+  royal: {
+    id: "royal",
+    name: "王族",
+    theme: "君主威嚴 · 統御光環",
+    desc: "天堂經典領導者，均衡發展各屬性，擅長團隊增益與穩定輸出。",
+    baseStats: { str: 14, dex: 12, con: 14, int: 11, wis: 12, cha: 18 },
+    hpPerLv: 22,
+    mpPerLv: 11,
+    atkMult: 1.05,
+    hairColor: "#d97706",
+    eyeColor: "#38bdf8",
+    armorColor: "#1e3a8a",
+    trimColor: "#facc15",
+    haloColor: "#93c5fd"
+  },
+  knight: {
+    id: "knight",
+    name: "騎士",
+    theme: "重裝近戰 · 高體高攻",
+    desc: "擁有頂尖近戰體魄與物理爆發力，前線衝鋒主力。",
+    baseStats: { str: 18, dex: 12, con: 17, int: 8, wis: 10, cha: 10 },
+    hpPerLv: 30,
+    mpPerLv: 7,
+    atkMult: 1.25,
+    hairColor: "#64748b",
+    eyeColor: "#f87171",
+    armorColor: "#334155",
+    trimColor: "#e2e8f0",
+    haloColor: "#fca5a5"
+  },
+  elf: {
+    id: "elf",
+    name: "妖精",
+    theme: "森林精靈 · 敏捷暴擊",
+    desc: "高敏捷與精準命中，擅長連擊與暴擊輸出。",
+    baseStats: { str: 12, dex: 18, con: 12, int: 13, wis: 14, cha: 10 },
+    hpPerLv: 19,
+    mpPerLv: 15,
+    atkMult: 1.12,
+    hairColor: "#a7f3d0",
+    eyeColor: "#34d399",
+    armorColor: "#065f46",
+    trimColor: "#6ee7b7",
+    haloColor: "#a7f3d0"
+  },
+  wizard: {
+    id: "wizard",
+    name: "法師",
+    theme: "元素秘法 · 高魔高魔防",
+    desc: "精通法術傷害與精神魔防，技能爆發力極高。",
+    baseStats: { str: 9, dex: 11, con: 11, int: 18, wis: 18, cha: 10 },
+    hpPerLv: 15,
+    mpPerLv: 24,
+    atkMult: 1.0,
+    hairColor: "#c084fc",
+    eyeColor: "#e879f9",
+    armorColor: "#4c1d95",
+    trimColor: "#d8b4fe",
+    haloColor: "#e9d5ff"
+  },
+  darkelf: {
+    id: "darkelf",
+    name: "黑暗妖精",
+    theme: "暗影刺客 · 極限暴擊",
+    desc: "追求極致傷害與暴擊率，出手狠辣。",
+    baseStats: { str: 16, dex: 17, con: 12, int: 12, wis: 11, cha: 9 },
+    hpPerLv: 20,
+    mpPerLv: 13,
+    atkMult: 1.28,
+    hairColor: "#94a3b8",
+    eyeColor: "#fb7185",
+    armorColor: "#1f2937",
+    trimColor: "#a855f7",
+    haloColor: "#c084fc"
+  }
+};
+
+const SKILLS = [
+  { id: "holy_slash", name: "聖光斬擊", reqLv: 1, mp: 8, mult: 1.5, shieldBonus: 25, desc: "造成 150% 傷害並額外獲得 25 點聖光護盾（另享 30% 攻擊轉護盾）。" },
+  { id: "wind_pierce", name: "迅影突刺", reqLv: 3, mp: 12, mult: 1.85, shieldBonus: 0, desc: "高速突刺造成 185% 傷害，命中率提升。" },
+  { id: "aegis_burst", name: "晨曦壁壘", reqLv: 6, mp: 20, mult: 1.6, shieldBonus: 80, desc: "造成 160% 傷害並追加 80 點護盾。" },
+  { id: "judgment_light", name: "裁決聖焰", reqLv: 10, mp: 32, mult: 2.4, shieldBonus: 140, desc: "召喚聖焰重擊造成 240% 傷害並追加 140 點護盾。" },
+  { id: "apocalypse_nova", name: "末日神罰", reqLv: 15, mp: 48, mult: 3.2, shieldBonus: 220, desc: "高階奧義，造成 320% 傷害並追加 220 點護盾。" }
+];
+
+const MORPHS = [
+  { id: "none", name: "未變身（原貌）", unlocked: true, atkBonus: 0, critBonus: 0, aspdMult: 1.0, desc: "保持原始職業模組外觀。" },
+  { id: "orc_warrior", name: "歐克戰士", unlocked: true, atkBonus: 12, critBonus: 4, aspdMult: 1.12, desc: "攻擊 +12、暴擊 +4%、攻速 +12%。" },
+  { id: "death_knight", name: "死亡騎士", unlocked: true, atkBonus: 28, critBonus: 8, aspdMult: 1.25, desc: "經典變身！攻擊 +28、暴擊 +8%、攻速 +25%。" },
+  { id: "blood_seraph", name: "血精靈熾天使", unlocked: true, atkBonus: 45, critBonus: 14, aspdMult: 1.35, desc: "聖光羽翼變身：攻擊 +45、暴擊 +14%、攻速 +35%。" }
+];
+
+const DOLLS = [
+  { id: "bugbear", name: "思克巴女皇娃娃", unlocked: true, atk: 8, hit: 4, wis: 2, desc: "攻擊 +8、命中 +4、精神 +2。" },
+  { id: "ettin", name: "艾爾摩法師娃娃", unlocked: true, atk: 5, hit: 3, wis: 6, desc: "攻擊 +5、命中 +3、精神 +6（強化護盾與魔防）。" },
+  { id: "king_bugbear", name: "巴風特娃娃", unlocked: false, atk: 22, hit: 10, wis: 8, desc: "稀有娃娃：攻擊 +22、命中 +10、精神 +8。" },
+  { id: "antharas_doll", name: "安塔瑞斯娃娃", unlocked: false, atk: 38, hit: 16, wis: 14, desc: "傳說娃娃：攻擊 +38、命中 +16、精神 +14。" }
+];
+
+const MAPS = [
+  {
+    id: "talking_island",
+    name: "說話之島",
+    range: "Lv.1 ~ Lv.5",
+    mobs: [
+      { name: "哥布林", lv: 1, hp: 90, atk: 10, exp: 28, gold: 18 },
+      { name: "狼人", lv: 3, hp: 165, atk: 18, exp: 48, gold: 32 }
+    ]
+  },
+  {
+    id: "gludio_dungeon",
+    name: "古魯丁地監",
+    range: "Lv.5 ~ Lv.10",
+    mobs: [
+      { name: "骷髏鬥士", lv: 6, hp: 320, atk: 32, exp: 95, gold: 65 },
+      { name: "食屍鬼", lv: 8, hp: 490, atk: 46, exp: 145, gold: 98 }
+    ]
+  },
+  {
+    id: "elven_forest",
+    name: "妖精森林深處",
+    range: "Lv.10 ~ Lv.16",
+    mobs: [
+      { name: "黑長者", lv: 11, hp: 860, atk: 74, exp: 260, gold: 175 },
+      { name: "樹精守護者", lv: 14, hp: 1320, atk: 105, exp: 390, gold: 260 }
+    ]
+  },
+  {
+    id: "dragon_valley",
+    name: "龍之谷外圍",
+    range: "Lv.16+",
+    mobs: [
+      { name: "龍騎士", lv: 17, hp: 2200, atk: 155, exp: 680, gold: 450 },
+      { name: "遠古巨龍守護者", lv: 22, hp: 3600, atk: 225, exp: 1150, gold: 780 }
+    ]
+  }
+];
+
+function defaultState() {
+  return {
+    name: "銀月聖騎士",
+    classId: "paladin",
+    level: 1,
+    exp: 0,
+    gold: 600,
+    statPoints: 0,
+    alloc: { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 },
+    hp: 200,
+    mp: 100,
+    shield: 0,
+    hpPot: 25,
+    mpPot: 25,
+    mapId: "talking_island",
+    mobIndex: 0,
+    mobHp: 90,
+    morphId: "none",
+    dollId: "bugbear",
+    unlockedDolls: ["bugbear", "ettin"],
+    bot: {
+      enabled: false,
+      autoHunt: true,
+      autoPotion: true,
+      autoSkill: true,
+      autoMapUp: true
+    },
+    logs: []
+  };
+}
+
+let state = loadState();
+let currentTab = "battle";
+let botTimer = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    return { ...defaultState(), ...parsed, bot: { ...defaultState().bot, ...(parsed.bot || {}) } };
+  } catch {
+    return defaultState();
+  }
+}
+
+function saveGame(notify = false) {
+  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  if (notify) addLog("💾 遊戲進度已儲存至本機離線存檔。", "c-bot");
+}
+
+function exportSave() {
+  const dataStr = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  navigator.clipboard?.writeText(dataStr).catch(() => {});
+  prompt("已產生存檔代碼（已嘗試複製到剪貼簿），請妥善保存：", dataStr);
+}
+
+function importSavePrompt() {
+  const code = prompt("請貼上先前匯出的存檔代碼：");
+  if (!code) return;
+  try {
+    const json = decodeURIComponent(escape(atob(code.trim())));
+    const next = JSON.parse(json);
+    state = { ...defaultState(), ...next };
+    syncMobHp();
+    saveGame(true);
+    renderAll();
+    addLog("📥 存檔匯入成功！", "c-bot");
+  } catch {
+    alert("存檔代碼格式無效！");
+  }
+}
+
+function resetGame() {
+  if (!confirm("確定要重置角色與所有進度嗎？")) return;
+  state = defaultState();
+  saveGame(false);
+  renderAll();
+  addLog("🔄 已建立全新角色。", "c-gold");
+}
+
+function expNeeded(lv) {
+  return Math.floor(80 * Math.pow(lv, 1.45));
+}
+
+function getTotalStats() {
+  const cls = CLASSES[state.classId];
+  const doll = DOLLS.find(d => d.id === state.dollId) || { atk: 0, hit: 0, wis: 0 };
+  const morph = MORPHS.find(m => m.id === state.morphId) || { atkBonus: 0, critBonus: 0, aspdMult: 1 };
+
+  const str = cls.baseStats.str + state.alloc.str;
+  const dex = cls.baseStats.dex + state.alloc.dex;
+  const con = cls.baseStats.con + state.alloc.con;
+  const intStat = cls.baseStats.int + state.alloc.int;
+  const wis = cls.baseStats.wis + state.alloc.wis + (doll.wis || 0);
+  const cha = cls.baseStats.cha + state.alloc.cha;
+
+  const maxHp = 140 + state.level * cls.hpPerLv + (con - 10) * 14;
+  const maxMp = 60 + state.level * cls.mpPerLv + (intStat - 10) * 10 + (wis - 10) * 5;
+
+  // 護盾值計算方式：(初始精神 + 等級) * 等級 / 2，並加上精神額外加成
+  const initWis = cls.baseStats.wis;
+  const formulaShield = Math.floor(((initWis + state.level) * state.level) / 2);
+  const wisExtraShield = Math.max(0, (wis - initWis) * 8);
+  const maxShield = Math.max(20, formulaShield + wisExtraShield);
+
+  // 敏(DEX)增加攻擊點數、命中、暴擊
+  const dexAtkBonus = Math.floor(dex * 1.4);
+  const atk = Math.floor((str * 2.1 + dexAtkBonus + state.level * 4 + (doll.atk || 0) + (morph.atkBonus || 0)) * cls.atkMult);
+  const hit = Math.floor(15 + dex * 2.2 + state.level * 1.5 + (doll.hit || 0));
+  const crit = Math.min(85, Math.floor(5 + dex * 0.9 + (morph.critBonus || 0)));
+
+  // 精神(WIS)增加魔法防禦及護盾值
+  const mr = Math.floor(10 + wis * 2.5 + state.level * 1.2);
+
+  return {
+    str, dex, con, int: intStat, wis, cha,
+    maxHp, maxMp, maxShield, formulaShield, wisExtraShield,
+    atk, hit, crit, mr,
+    aspdMult: morph.aspdMult || 1
+  };
+}
+
+function getCurrentMap() {
+  return MAPS.find(m => m.id === state.mapId) || MAPS[0];
+}
+
+function getCurrentMob() {
+  const map = getCurrentMap();
+  if (state.mobIndex >= map.mobs.length) state.mobIndex = 0;
+  return map.mobs[state.mobIndex];
+}
+
+function syncMobHp() {
+  const mob = getCurrentMob();
+  if (!state.mobHp || state.mobHp <= 0 || state.mobHp > mob.hp) {
+    state.mobHp = mob.hp;
+  }
+}
+
+function addLog(msg, clsName = "") {
+  const now = new Date();
+  const t = now.toTimeString().slice(0, 8);
+  state.logs.unshift({ t, msg, clsName });
+  if (state.logs.length > 90) state.logs.pop();
+  renderLogs();
+}
+
+function clearLogs() {
+  state.logs = [];
+  renderLogs();
+}
+
+function addShield(amount, sourceLabel = "攻擊轉化") {
+  const stats = getTotalStats();
+  if (amount <= 0) return 0;
+  const before = state.shield;
+  state.shield = Math.min(stats.maxShield, state.shield + Math.floor(amount));
+  const gained = state.shield - before;
+  if (gained > 0) {
+    addLog(`🛡️ [${sourceLabel}] 獲得 +${gained} 護盾（目前 ${state.shield}/${stats.maxShield}）`, "c-shield");
+  }
+  return gained;
+}
+
+function playerAttack(skillObj = null) {
+  const stats = getTotalStats();
+  const mob = getCurrentMob();
+
+  if (state.hp <= 0) {
+    respawnOrHeal();
+    return;
+  }
+
+  if (skillObj) {
+    if (state.level < skillObj.reqLv) {
+      addLog(`⚠️ 尚未達到 Lv.${skillObj.reqLv}，無法施放 ${skillObj.name}。`);
+      return;
+    }
+    if (state.mp < skillObj.mp) {
+      addLog(`💧 魔力不足，無法施放 ${skillObj.name}。`);
+      return;
+    }
+    state.mp -= skillObj.mp;
+  }
+
+  // 命中判定
+  const hitChance = Math.min(98, Math.max(45, 75 + stats.hit - mob.lv * 3));
+  if (Math.random() * 100 > hitChance) {
+    addLog(`💨 攻擊 ${mob.name} 未命中！`);
+    mobCounterAttack();
+    renderAll();
+    return;
+  }
+
+  const isCrit = Math.random() * 100 < stats.crit;
+  const mult = skillObj ? skillObj.mult : 1.0;
+  const variance = 0.92 + Math.random() * 0.16;
+  let dmg = Math.max(5, Math.floor(stats.atk * mult * variance * (isCrit ? 1.65 : 1.0)));
+
+  state.mobHp -= dmg;
+  const tag = skillObj ? `【${skillObj.name}】` : "【普攻】";
+  addLog(`${tag} 對 ${mob.name} 造成 ${dmg} 點${isCrit ? "暴擊" : ""}傷害！`, isCrit ? "c-gold" : "c-dmg");
+
+  // 角色攻擊特色：攻擊 30% 會轉化成護盾
+  const shieldFromAttack = Math.floor(dmg * 0.30);
+  const extraShield = skillObj ? (skillObj.shieldBonus || 0) : 0;
+  addShield(shieldFromAttack + extraShield, skillObj ? skillObj.name : "攻擊30%轉護盾");
+
+  if (state.mobHp <= 0) {
+    handleMobDefeated(mob);
+  } else {
+    mobCounterAttack();
+  }
+
+  renderAll();
+}
+
+function mobCounterAttack() {
+  const stats = getTotalStats();
+  const mob = getCurrentMob();
+  if (state.mobHp <= 0) return;
+
+  let rawDmg = Math.max(1, Math.floor(mob.atk * (0.88 + Math.random() * 0.24) - stats.mr * 0.25));
+  let absorbed = 0;
+
+  if (state.shield > 0) {
+    absorbed = Math.min(state.shield, rawDmg);
+    state.shield -= absorbed;
+    rawDmg -= absorbed;
+  }
+
+  state.hp = Math.max(0, state.hp - rawDmg);
+  if (absorbed > 0) {
+    addLog(`🛡️ 護盾吸收了 ${mob.name} ${absorbed} 點傷害${rawDmg > 0 ? `，剩餘 ${rawDmg} 傷及 HP` : "（完全格擋）"}！`, "c-shield");
+  } else {
+    addLog(`👾 ${mob.name} 攻擊你造成 ${rawDmg} 點傷害！`, "c-dmg");
+  }
+
+  if (state.hp <= 0) {
+    addLog(`💀 你在戰鬥中倒下了！已自動回到聖殿恢復生命。`, "c-dmg");
+    respawnOrHeal();
+  }
+}
+
+function handleMobDefeated(mob) {
+  state.exp += mob.exp;
+  state.gold += mob.gold;
+  addLog(`🏆 擊敗 ${mob.name}！獲得 +${mob.exp} 經驗、+${mob.gold} 金幣。`, "c-gold");
+
+  // 升級檢查
+  while (state.exp >= expNeeded(state.level)) {
+    state.exp -= expNeeded(state.level);
+    state.level += 1;
+    state.statPoints += 3;
+    const nextStats = getTotalStats();
+    state.hp = nextStats.maxHp;
+    state.mp = nextStats.maxMp;
+    addLog(`🎉 恭喜升級至 Lv.${state.level}！獲得 +3 屬性點數，並解鎖對應等級技能！`, "c-bot");
+  }
+
+  // 切換下一隻怪物
+  const map = getCurrentMap();
+  state.mobIndex = (state.mobIndex + 1) % map.mobs.length;
+  state.mobHp = getCurrentMob().hp;
+
+  // 自動升圖檢查
+  if (state.bot.enabled && state.bot.autoMapUp) {
+    const idx = MAPS.findIndex(m => m.id === state.mapId);
+    if (idx < MAPS.length - 1) {
+      const nextLvReq = (idx + 1) * 5;
+      if (state.level >= nextLvReq) {
+        selectMap(MAPS[idx + 1].id, true);
+      }
+    }
+  }
+}
+
+function drinkPotion(type) {
+  const stats = getTotalStats();
+  if (type === "hp") {
+    if (state.hpPot <= 0) {
+      addLog("⚠️ 紅水已耗盡！");
+      return;
+    }
+    state.hpPot -= 1;
+    const heal = Math.floor(stats.maxHp * 0.45);
+    state.hp = Math.min(stats.maxHp, state.hp + heal);
+    addLog(`🧪 使用紅水，恢復 ${heal} HP。`, "c-bot");
+  } else {
+    if (state.mpPot <= 0) {
+      addLog("⚠️ 藍水已耗盡！");
+      return;
+    }
+    state.mpPot -= 1;
+    const heal = Math.floor(stats.maxMp * 0.5);
+    state.mp = Math.min(stats.maxMp, state.mp + heal);
+    addLog(`🔷 使用藍水，恢復 ${heal} MP。`, "c-bot");
+  }
+  renderAll();
+}
+
+function buyPotions() {
+  if (state.gold < 100) {
+    addLog("⚠️ 金幣不足 100，無法購買藥水補給。");
+    return;
+  }
+  state.gold -= 100;
+  state.hpPot += 15;
+  state.mpPot += 15;
+  addLog("🛒 花費 100 金幣購入 紅水 x15、藍水 x15。", "c-gold");
+  renderAll();
+}
+
+function respawnOrHeal() {
+  const stats = getTotalStats();
+  state.hp = stats.maxHp;
+  state.mp = stats.maxMp;
+  state.shield = Math.min(stats.maxShield, Math.max(state.shield, Math.floor(stats.maxShield * 0.3)));
+  state.mobHp = getCurrentMob().hp;
+  addLog("⛪ 聖殿祝福：HP 與 MP 已完全恢復！", "c-bot");
+  renderAll();
+}
+
+function allocStat(key) {
+  if (state.statPoints <= 0) return;
+  state.statPoints -= 1;
+  state.alloc[key] += 1;
+  const stats = getTotalStats();
+  if (key === "con") state.hp = Math.min(stats.maxHp, state.hp + 14);
+  if (key === "int" || key === "wis") state.mp = Math.min(stats.maxMp, state.mp + 8);
+  if (key === "wis") state.shield = Math.min(stats.maxShield, state.shield + 8);
+  renderAll();
+}
+
+function selectMap(mapId, silent = false) {
+  state.mapId = mapId;
+  state.mobIndex = 0;
+  state.mobHp = getCurrentMob().hp;
+  if (!silent) addLog(`🗺️ 前往地圖：${getCurrentMap().name}`, "c-gold");
+  renderAll();
+}
+
+function selectClass(classId) {
+  if (!CLASSES[classId]) return;
+  state.classId = classId;
+  const stats = getTotalStats();
+  state.hp = stats.maxHp;
+  state.mp = stats.maxMp;
+  state.shield = Math.min(stats.maxShield, state.shield);
+  addLog(`👑 切換職業為【${CLASSES[classId].name}】！`, "c-gold");
+  renderAll();
+}
+
+function selectMorph(morphId) {
+  state.morphId = morphId;
+  const m = MORPHS.find(x => x.id === morphId);
+  addLog(`🦋 變身為【${m.name}】！`, "c-skill");
+  renderAll();
+}
+
+function selectDoll(dollId) {
+  if (!state.unlockedDolls.includes(dollId)) return;
+  state.dollId = dollId;
+  const d = DOLLS.find(x => x.id === dollId);
+  addLog(`🧸 召喚魔法娃娃【${d.name}】！`, "c-skill");
+  renderAll();
+}
+
+function summonDollGacha() {
+  if (state.gold < 500) {
+    addLog("⚠️ 召喚魔法娃娃需要 500 金幣！");
+    return;
+  }
+  state.gold -= 500;
+  const pool = DOLLS;
+  const picked = pool[Math.floor(Math.random() * pool.length)];
+  if (!state.unlockedDolls.includes(picked.id)) {
+    state.unlockedDolls.push(picked.id);
+    state.dollId = picked.id;
+    addLog(`🎉 抽中全新魔法娃娃【${picked.name}】並已召喚！`, "c-gold");
+  } else {
+    state.dollId = picked.id;
+    addLog(`🧸 召喚出【${picked.name}】（已擁有，自動切換出戰）。`, "c-bot");
+  }
+  renderAll();
+}
+
+function switchTab(tab, btnEl) {
+  currentTab = tab;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+  ["battle", "class", "skills", "morph", "doll"].forEach(id => {
+    document.getElementById("tab-" + id).style.display = id === tab ? "block" : "none";
+  });
+}
+
+function toggleBotMaster() {
+  state.bot.enabled = !state.bot.enabled;
+  addLog(state.bot.enabled ? "🤖 輔助外掛已啟動！" : "⏸️ 輔助外掛已暫停。", "c-bot");
+  updateBotLoop();
+  renderBotControls();
+}
+
+function toggleBotOption(key) {
+  state.bot[key] = !state.bot[key];
+  renderBotControls();
+}
+
+function updateBotLoop() {
+  if (botTimer) {
+    clearInterval(botTimer);
+    botTimer = null;
+  }
+  if (!state.bot.enabled) return;
+
+  const stats = getTotalStats();
+  const intervalMs = Math.max(450, Math.floor(1100 / (stats.aspdMult || 1)));
+
+  botTimer = setInterval(() => {
+    if (!state.bot.enabled) return;
+    const s = getTotalStats();
+
+    if (state.bot.autoPotion) {
+      if (state.hp > 0 && state.hp < s.maxHp * 0.55 && state.hpPot > 0) {
+        drinkPotion("hp");
+      }
+      if (state.mp < s.maxMp * 0.35 && state.mpPot > 0) {
+        drinkPotion("mp");
+      }
+    }
+
+    if (state.bot.autoHunt) {
+      const learned = SKILLS.filter(sk => state.level >= sk.reqLv && state.mp >= sk.mp);
+      if (state.bot.autoSkill && learned.length > 0 && Math.random() < 0.45) {
+        playerAttack(learned[learned.length - 1]);
+      } else {
+        playerAttack(null);
+      }
+    }
+  }, intervalMs);
+}
+
+function renderAvatarSvg() {
+  const cls = CLASSES[state.classId];
+  const isPaladin = state.classId === "paladin";
+  const svg = document.getElementById("charSvg");
+  svg.innerHTML = `
+    <circle cx="40" cy="46" r="34" fill="none" stroke="${cls.haloColor}" stroke-width="2" stroke-dasharray="4 3" opacity="0.75"/>
+    <!-- 血精靈長髮/披風 -->
+    <path d="M22 28 Q40 8 58 28 L63 66 L17 66 Z" fill="${cls.hairColor}" opacity="0.9"/>
+    <!-- 血精靈尖耳 -->
+    <polygon points="18,36 7,31 20,42" fill="#fcd5b5"/>
+    <polygon points="62,36 73,31 60,42" fill="#fcd5b5"/>
+    <!-- 臉部 -->
+    <circle cx="40" cy="36" r="14" fill="#fde2c8"/>
+    <!-- 眼眸 -->
+    <circle cx="35" cy="36" r="2.4" fill="${cls.eyeColor}"/>
+    <circle cx="45" cy="36" r="2.4" fill="${cls.eyeColor}"/>
+    ${isPaladin ? `<path d="M31 32 L38 34 M49 32 L42 34" stroke="${cls.trimColor}" stroke-width="1.5"/>` : ""}
+    <!-- 盔甲軀幹 -->
+    <rect x="24" y="50" width="32" height="26" rx="6" fill="${cls.armorColor}" stroke="${cls.trimColor}" stroke-width="2"/>
+    <!-- 聖光徽章 -->
+    <polygon points="40,55 44,63 40,71 36,63" fill="${cls.trimColor}"/>
+    <!-- 長劍 -->
+    <rect x="61" y="24" width="4" height="36" rx="1" fill="#e2e8f0"/>
+    <rect x="57" y="48" width="12" height="3" fill="${cls.trimColor}"/>
+  `;
+}
+
+function renderAll() {
+  const cls = CLASSES[state.classId];
+  const stats = getTotalStats();
+  const mob = getCurrentMob();
+  const map = getCurrentMap();
+  const reqXp = expNeeded(state.level);
+
+  state.hp = Math.min(stats.maxHp, state.hp);
+  state.mp = Math.min(stats.maxMp, state.mp);
+  state.shield = Math.min(stats.maxShield, state.shield);
+
+  document.getElementById("topGold").textContent = state.gold.toLocaleString();
+  document.getElementById("statPointsBadge").textContent = `可用點數: ${state.statPoints}`;
+  document.getElementById("charName").textContent = state.name;
+  document.getElementById("charClassLabel").textContent = `${cls.name} · Lv.${state.level}`;
+  document.getElementById("charBuffTag").textContent = `護盾上限 ${stats.maxShield} · 攻30%轉盾`;
+
+  renderAvatarSvg();
+
+  document.getElementById("hpText").textContent = `${state.hp} / ${stats.maxHp}`;
+  document.getElementById("hpBar").style.width = `${(state.hp / stats.maxHp) * 100}%`;
+
+  document.getElementById("shText").textContent = `${state.shield} / ${stats.maxShield}`;
+  document.getElementById("shBar").style.width = `${(state.shield / stats.maxShield) * 100}%`;
+
+  document.getElementById("mpText").textContent = `${state.mp} / ${stats.maxMp}`;
+  document.getElementById("mpBar").style.width = `${(state.mp / stats.maxMp) * 100}%`;
+
+  document.getElementById("xpText").textContent = `${state.exp} / ${reqXp}`;
+  document.getElementById("xpBar").style.width = `${Math.min(100, (state.exp / reqXp) * 100)}%`;
+
+  document.getElementById("derivedStats").innerHTML = `
+    <div class="stat-item"><span>⚔️ 攻擊力</span><strong>${stats.atk}</strong></div>
+    <div class="stat-item"><span>🎯 命中率</span><strong>${stats.hit}</strong></div>
+    <div class="stat-item"><span>💥 暴擊率</span><strong>${stats.crit}%</strong></div>
+    <div class="stat-item"><span>🔮 魔法防禦</span><strong>${stats.mr}</strong></div>
+  `;
+
+  const allocLabels = [
+    ["str", "力量 (STR)"],
+    ["dex", "敏捷 (DEX)"],
+    ["con", "體質 (CON)"],
+    ["int", "智力 (INT)"],
+    ["wis", "精神 (WIS)"],
+    ["cha", "魅力 (CHA)"]
+  ];
+  document.getElementById("allocContainer").innerHTML = allocLabels.map(([k, label]) => `
+    <div class="alloc-row">
+      <span>${label}: <strong>${stats[k]}</strong> <small style="color:var(--muted);">(+${state.alloc[k]})</small></span>
+      <button class="alloc-btn" ${state.statPoints <= 0 ? "disabled" : ""} onclick="allocStat('${k}')">+</button>
+    </div>
+  `).join("");
+
+  // 戰鬥舞台
+  document.getElementById("currentMapName").textContent = map.name;
+  document.getElementById("currentMapRange").textContent = `(${map.range})`;
+  document.getElementById("pCombatTitle").textContent = `${state.name} (${cls.name} Lv.${state.level})`;
+  document.getElementById("pCombatSub").textContent = `HP ${state.hp}/${stats.maxHp} · 護盾 ${state.shield}/${stats.maxShield} · 攻 ${stats.atk}`;
+
+  document.getElementById("mCombatTitle").textContent = `${mob.name} (Lv.${mob.lv})`;
+  document.getElementById("mHpBar").style.width = `${Math.max(0, (state.mobHp / mob.hp) * 100)}%`;
+  document.getElementById("mCombatSub").textContent = `HP ${Math.max(0, state.mobHp)}/${mob.hp} · 攻 ${mob.atk} · 經驗 ${mob.exp} · 金幣 ${mob.gold}`;
+
+  // 技能快捷列
+  document.getElementById("skillBar").innerHTML = SKILLS.map(sk => {
+    const unlocked = state.level >= sk.reqLv;
+    return `<button ${(!unlocked || state.mp < sk.mp) ? "disabled" : ""} onclick='playerAttack(${JSON.stringify(sk)})'>
+      ${unlocked ? `✨ ${sk.name} (${sk.mp}MP)` : `🔒 Lv.${sk.reqLv} ${sk.name}`}
+    </button>`;
+  }).join("");
+
+  // 地圖卡片
+  document.getElementById("mapGrid").innerHTML = MAPS.map(m => `
+    <div class="card ${m.id === state.mapId ? "equipped" : ""}">
+      <div>
+        <div class="card-title">${m.name}</div>
+        <div class="card-desc">建議等級：${m.range}</div>
+        <div class="card-desc" style="margin-top:4px;">怪物：${m.mobs.map(x => `${x.name}(Lv.${x.lv})`).join("、")}</div>
+      </div>
+      <button onclick="selectMap('${m.id}')">${m.id === state.mapId ? "📍 目前所在" : "傳送前往"}</button>
+    </div>
+  `).join("");
+
+  // 職業卡片
+  document.getElementById("classGrid").innerHTML = Object.values(CLASSES).map(c => `
+    <div class="card ${c.id === state.classId ? "equipped" : ""}">
+      <div>
+        <div class="card-title">${c.name} <span style="font-size:0.75rem; color:var(--gold);">${c.id === "paladin" ? "[新職業]" : ""}</span></div>
+        <div class="card-desc" style="color:var(--shield);">${c.theme}</div>
+        <div class="card-desc" style="margin-top:4px;">${c.desc}</div>
+      </div>
+      <button onclick="selectClass('${c.id}')">${c.id === state.classId ? "✅ 目前職業" : "切換職業"}</button>
+    </div>
+  `).join("");
+
+  // 技能卡片
+  document.getElementById("skillGrid").innerHTML = SKILLS.map(sk => {
+    const learned = state.level >= sk.reqLv;
+    return `
+      <div class="card ${learned ? "" : "locked"}">
+        <div>
+          <div class="card-title">${learned ? "✨" : "🔒"} ${sk.name}</div>
+          <div class="card-desc" style="color:var(--gold);">習得等級：Lv.${sk.reqLv} · 消耗魔力：${sk.mp}</div>
+          <div class="card-desc" style="margin-top:4px;">${sk.desc}</div>
+        </div>
+        <button ${(!learned || state.mp < sk.mp) ? "disabled" : ""} onclick='playerAttack(${JSON.stringify(sk)})'>
+          ${learned ? "施放技能" : `需達 Lv.${sk.reqLv}`}
+        </button>
+      </div>
+    `;
+  }).join("");
+
+  // 變身卡片
+  document.getElementById("morphGrid").innerHTML = MORPHS.map(m => `
+    <div class="card ${m.id === state.morphId ? "equipped" : ""}">
+      <div>
+        <div class="card-title">${m.name}</div>
+        <div class="card-desc" style="margin-top:4px;">${m.desc}</div>
+      </div>
+      <button onclick="selectMorph('${m.id}')">${m.id === state.morphId ? "✅ 變身中" : "立即變身"}</button>
+    </div>
+  `).join("");
+
+  // 娃娃卡片
+  document.getElementById("dollGrid").innerHTML = DOLLS.map(d => {
+    const has = state.unlockedDolls.includes(d.id);
+    const active = state.dollId === d.id;
+    return `
+      <div class="card ${active ? "equipped" : ""} ${has ? "" : "locked"}">
+        <div>
+          <div class="card-title">${d.name}</div>
+          <div class="card-desc" style="margin-top:4px;">${d.desc}</div>
+        </div>
+        <button ${!has ? "disabled" : ""} onclick="selectDoll('${d.id}')">
+          ${active ? "✅ 出戰中" : (has ? "召喚出戰" : "尚未獲得")}
+        </button>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("hpPotCount").textContent = state.hpPot;
+  document.getElementById("mpPotCount").textContent = state.mpPot;
+  renderBotControls();
+  renderLogs();
+  saveGame(false);
+}
+
+function renderBotControls() {
+  const btn = document.getElementById("botMasterBtn");
+  btn.textContent = state.bot.enabled ? "🟢 掛機中" : "啟動掛機";
+  btn.className = state.bot.enabled ? "active-bot" : "";
+
+  const items = [
+    ["autoHunt", "自動打怪"],
+    ["autoPotion", "自動喝水"],
+    ["autoSkill", "自動施技"],
+    ["autoMapUp", "達等升圖"]
+  ];
+  document.getElementById("botOptions").innerHTML = items.map(([k, label]) => `
+    <button class="${state.bot[k] ? "primary" : ""}" onclick="toggleBotOption('${k}')">
+      ${state.bot[k] ? "✓" : "○"} ${label}
+    </button>
+  `).join("");
+}
+
+function renderLogs() {
+  const box = document.getElementById("logBox");
+  box.innerHTML = state.logs.map(l => `
+    <div class="log-line"><span class="log-time">[${l.t}]</span><span class="${l.clsName}">${l.msg}</span></div>
+  `).join("");
+}
+
+syncMobHp();
+if (state.logs.length === 0) {
+  addLog("🌟 歡迎來到《天堂M 離線版 · 聖騎士紀元》！攻擊 30% 傷害將轉化為護盾。", "c-gold");
+}
+renderAll();
+updateBotLoop();
+</script>
+</body>
+</html>
