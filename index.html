@@ -3,19 +3,16 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>天堂M 離線版 · 聖騎士紀元</title>
+<title>天堂M 離線版 · 聖騎士紀元（多帳號完整版）</title>
 <style>
   :root {
     --bg-dark: #0c0e14;
     --bg-panel: #151924;
     --bg-card: #1d2332;
-    --bg-hover: #262e42;
     --gold: #f0c45a;
-    --gold-dim: #9c7a2c;
     --crimson: #e04856;
     --emerald: #34d399;
     --sapphire: #4ea8ff;
-    --amethyst: #b57cff;
     --shield: #67e8f9;
     --text: #eef2f7;
     --muted: #9aa5b8;
@@ -31,7 +28,6 @@
     line-height: 1.45;
   }
 
-  /* 頂部列 */
   header {
     display: flex;
     flex-wrap: wrap;
@@ -46,16 +42,8 @@
     z-index: 50;
     backdrop-filter: blur(8px);
   }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .brand h1 {
-    font-size: 1.15rem;
-    letter-spacing: 1px;
-    color: var(--gold);
-  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand h1 { font-size: 1.15rem; letter-spacing: 1px; color: var(--gold); }
   .badge {
     font-size: 0.72rem;
     padding: 2px 8px;
@@ -64,19 +52,18 @@
     color: var(--emerald);
     border: 1px solid rgba(52, 211, 153, 0.35);
   }
-  .top-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
+  button, input, select {
+    font-family: inherit;
+    font-size: 0.85rem;
+    border-radius: 6px;
+  }
   button {
     background: linear-gradient(180deg, #2b344b, #1d2333);
     color: var(--text);
     border: 1px solid var(--border);
-    border-radius: 6px;
     padding: 6px 12px;
-    font-size: 0.85rem;
     cursor: pointer;
     transition: all 0.15s ease;
   }
@@ -85,10 +72,7 @@
     background: linear-gradient(180deg, #37425e, #252c40);
     transform: translateY(-1px);
   }
-  button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
   button.primary {
     background: linear-gradient(180deg, #f3cb6b, #c5952b);
     color: #161208;
@@ -101,8 +85,13 @@
     border-color: #86efac;
     font-weight: 700;
   }
+  input, select {
+    background: #0c0e14;
+    color: #fff;
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+  }
 
-  /* 主佈局 */
   .container {
     max-width: 1440px;
     margin: 0 auto;
@@ -134,7 +123,6 @@
     align-items: center;
   }
 
-  /* 角色模組 SVG 區 */
   .avatar-stage {
     display: flex;
     gap: 12px;
@@ -145,14 +133,8 @@
     padding: 10px;
     margin-bottom: 12px;
   }
-  .avatar-meta h2 {
-    font-size: 1.05rem;
-    color: #fff;
-  }
-  .avatar-meta .sub {
-    font-size: 0.78rem;
-    color: var(--muted);
-  }
+  .avatar-meta h2 { font-size: 1.05rem; color: #fff; }
+  .avatar-meta .sub { font-size: 0.78rem; color: var(--muted); }
   .tag-pill {
     display: inline-block;
     margin-top: 4px;
@@ -164,14 +146,8 @@
     border: 1px solid rgba(103, 232, 249, 0.35);
   }
 
-  /* 狀態條 */
   .bar-group { margin-bottom: 8px; }
-  .bar-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.78rem;
-    margin-bottom: 3px;
-  }
+  .bar-label { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 3px; }
   .bar-track {
     height: 11px;
     background: #0b0e16;
@@ -185,7 +161,6 @@
   .mp-fill { background: linear-gradient(90deg, #1d4ed8, var(--sapphire)); }
   .xp-fill { background: linear-gradient(90deg, #a16207, var(--gold)); }
 
-  /* 屬性與點數分配 */
   .stat-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -212,19 +187,9 @@
     margin-bottom: 5px;
     font-size: 0.82rem;
   }
-  .alloc-btn {
-    padding: 2px 8px;
-    font-size: 0.8rem;
-    font-weight: 700;
-  }
+  .alloc-btn { padding: 2px 8px; font-size: 0.8rem; font-weight: 700; }
 
-  /* 中央分頁與戰鬥舞台 */
-  .tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 12px;
-  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
   .tab-btn.active {
     background: linear-gradient(180deg, #f0c45a, #b88924);
     color: #141006;
@@ -281,13 +246,10 @@
     border-color: var(--emerald);
     box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.3);
   }
-  .card.locked {
-    opacity: 0.52;
-  }
+  .card.locked { opacity: 0.52; }
   .card-title { font-weight: 700; font-size: 0.9rem; color: #fff; }
   .card-desc { font-size: 0.76rem; color: var(--muted); }
 
-  /* 輔助外掛與戰鬥紀錄 */
   .bot-toggle-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -321,6 +283,23 @@
     font-size: 0.76rem;
     color: #bae6fd;
   }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-card {
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
 </style>
 </head>
 <body>
@@ -328,19 +307,20 @@
 <header>
   <div class="brand">
     <h1>⚔️ 天堂M 離線版 · 聖騎士紀元</h1>
-    <span class="badge">100% 離線單機</span>
+    <span class="badge">100% 離線多帳號</span>
   </div>
   <div class="top-actions">
-    <span style="font-size:0.85rem; align-self:center; color:var(--gold);">💰 金幣：<strong id="topGold">0</strong></span>
+    <span style="font-size:0.85rem; color:var(--shield);">👤 帳號：<strong id="topAccountName">-</strong></span>
+    <button onclick="openAccountModal()">🔑 切換帳號 / 改名</button>
+    <span style="font-size:0.85rem; color:var(--gold);">💰 金幣：<strong id="topGold">0</strong></span>
     <button onclick="saveGame(true)">💾 立即存檔</button>
-    <button onclick="exportSave()">📤 匯出存檔</button>
-    <button onclick="importSavePrompt()">📥 匯入存檔</button>
-    <button onclick="resetGame()">🔄 重置角色</button>
+    <button onclick="exportSave()">📤 匯出</button>
+    <button onclick="importSavePrompt()">📥 匯入</button>
+    <button onclick="resetCurrentAccount()">🔄 重置本號</button>
   </div>
 </header>
 
 <div class="container">
-  <!-- 左側：角色模組、屬性與點數 -->
   <section class="panel">
     <div class="panel-title">
       <span>角色狀態與點數</span>
@@ -350,7 +330,7 @@
     <div class="avatar-stage">
       <svg id="charSvg" width="76" height="88" viewBox="0 0 80 92" aria-label="角色模組"></svg>
       <div class="avatar-meta">
-        <h2 id="charName">冒險者</h2>
+        <h2 id="charName">銀月聖騎士</h2>
         <div class="sub" id="charClassLabel">聖騎士 · Lv.1</div>
         <div class="tag-pill" id="charBuffTag">攻擊 30% 轉護盾</div>
       </div>
@@ -387,7 +367,6 @@
     </div>
   </section>
 
-  <!-- 中央：戰鬥舞台、職業/地圖/技能/變身/娃娃 -->
   <section class="panel">
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('battle', this)">⚔️ 戰鬥與地圖</button>
@@ -397,7 +376,6 @@
       <button class="tab-btn" onclick="switchTab('doll', this)">🧸 魔法娃娃</button>
     </div>
 
-    <!-- 分頁 1: 戰鬥與地圖 -->
     <div id="tab-battle">
       <div class="battle-arena">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
@@ -406,7 +384,7 @@
             <strong id="currentMapName" style="color:var(--gold);">說話之島</strong>
             <span id="currentMapRange" style="font-size:0.78rem; color:var(--muted); margin-left:6px;"></span>
           </div>
-          <div style="display:flex; gap:6px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="primary" onclick="playerAttack()">⚔️ 普通攻擊</button>
             <button onclick="drinkPotion('hp')">🧪 喝紅水</button>
             <button onclick="drinkPotion('mp')">🔷 喝藍水</button>
@@ -416,12 +394,12 @@
 
         <div class="combatants">
           <div class="combat-box">
-            <div style="font-weight:700; color:var(--gold);" id="pCombatTitle">聖騎士</div>
+            <div style="font-weight:700; color:var(--gold);" id="pCombatTitle"></div>
             <div style="font-size:0.78rem; color:var(--muted);" id="pCombatSub"></div>
           </div>
           <div class="vs-badge">VS</div>
-          <div class="combat-box" id="mobBox">
-            <div style="font-weight:700; color:#fda4af;" id="mCombatTitle">哥布林</div>
+          <div class="combat-box">
+            <div style="font-weight:700; color:#fda4af;" id="mCombatTitle"></div>
             <div class="bar-track" style="margin:6px 0;"><div id="mHpBar" class="bar-fill hp-fill"></div></div>
             <div style="font-size:0.78rem; color:var(--muted);" id="mCombatSub"></div>
           </div>
@@ -434,7 +412,6 @@
       <div class="cards-grid" id="mapGrid"></div>
     </div>
 
-    <!-- 分頁 2: 職業選擇 -->
     <div id="tab-class" style="display:none;">
       <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
         切換職業會保留等級與金幣，並套用該職業初始屬性與專屬模組（<strong>聖騎士</strong>參考魔獸世界血精靈外觀）。
@@ -442,7 +419,6 @@
       <div class="cards-grid" id="classGrid"></div>
     </div>
 
-    <!-- 分頁 3: 技能 -->
     <div id="tab-skills" style="display:none;">
       <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
         技能會隨角色<strong>等級</strong>自動習得，達到等級需求即可在戰鬥中施放（或由輔助外掛自動施放）。
@@ -450,25 +426,22 @@
       <div class="cards-grid" id="skillGrid"></div>
     </div>
 
-    <!-- 分頁 4: 變身系統 -->
     <div id="tab-morph" style="display:none;">
       <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
-        變身可提升攻擊速度、攻擊力與暴擊率，並改變角色外框與光環表現。
+        變身可提升攻擊速度、攻擊力與暴擊率。
       </p>
       <div class="cards-grid" id="morphGrid"></div>
     </div>
 
-    <!-- 分頁 5: 魔法娃娃 -->
     <div id="tab-doll" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <span style="font-size:0.82rem; color:var(--muted);">召喚魔法娃娃獲得被動屬性加成；也可花費 500 金幣進行娃娃召喚抽卡解鎖。</span>
+        <span style="font-size:0.82rem; color:var(--muted);">召喚魔法娃娃獲得被動屬性加成；可花費 500 金幣召喚抽卡。</span>
         <button class="primary" onclick="summonDollGacha()">🎲 召喚娃娃 (500 金幣)</button>
       </div>
       <div class="cards-grid" id="dollGrid"></div>
     </div>
   </section>
 
-  <!-- 右側：天堂M 輔助外掛 & 戰鬥紀錄 -->
   <section class="panel">
     <div class="panel-title">
       <span>🤖 輔助外掛控制台</span>
@@ -477,9 +450,9 @@
 
     <div class="bot-toggle-grid" id="botOptions"></div>
 
-    <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted); margin-bottom:8px;">
-      <span>紅水: <strong id="hpPotCount" style="color:#fca5a5;">20</strong></span>
-      <span>藍水: <strong id="mpPotCount" style="color:#93c5fd;">20</strong></span>
+    <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:var(--muted); margin-bottom:8px;">
+      <span>紅水: <strong id="hpPotCount" style="color:#fca5a5;">25</strong></span>
+      <span>藍水: <strong id="mpPotCount" style="color:#93c5fd;">25</strong></span>
       <button style="padding:2px 8px; font-size:0.75rem;" onclick="buyPotions()">🛒 補給藥水 (100G)</button>
     </div>
 
@@ -491,8 +464,48 @@
   </section>
 </div>
 
+<!-- 多帳號與改名視窗 -->
+<div id="accountModal" class="modal-backdrop">
+  <div class="panel modal-card">
+    <div class="panel-title">
+      <span>🔑 離線帳號與角色管理</span>
+      <button onclick="closeAccountModal()">✕ 關閉</button>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div style="font-size:0.82rem; color:var(--gold); margin-bottom:6px; font-weight:700;">修改目前角色名稱</div>
+      <div style="display:flex; gap:6px;">
+        <input id="renameInput" type="text" maxlength="16" placeholder="輸入新角色名稱" style="flex:1;" />
+        <button class="primary" onclick="renameCurrentChar()">確認改名</button>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div style="font-size:0.82rem; color:var(--gold); margin-bottom:6px; font-weight:700;">建立新帳號 / 新角色</div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <input id="newAccNameInput" type="text" maxlength="16" placeholder="帳號或角色名稱" style="flex:1; min-width:140px;" />
+        <select id="newAccClassSelect">
+          <option value="paladin">聖騎士 (血精靈)</option>
+          <option value="royal">王族</option>
+          <option value="knight">騎士</option>
+          <option value="elf">妖精</option>
+          <option value="wizard">法師</option>
+          <option value="darkelf">黑暗妖精</option>
+        </select>
+        <button class="primary" onclick="createAccount()">＋ 建立並登入</button>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size:0.82rem; color:var(--gold); margin-bottom:6px; font-weight:700;">已儲存的離線帳號清單</div>
+      <div id="accountListBox" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
 <script>
-const SAVE_KEY = "lineage_m_offline_paladin_v1";
+const MULTI_SAVE_KEY = "lineage_m_offline_accounts_v2";
+const LEGACY_SAVE_KEY = "lineage_m_offline_paladin_v1";
 
 const CLASSES = {
   paladin: {
@@ -501,14 +514,8 @@ const CLASSES = {
     theme: "血精靈聖光模組 · 護盾專精",
     desc: "參考魔獸世界血精靈模組（金色長髮、翡翠雙瞳、緋金聖印板甲）。攻防兼備，擅長將攻擊傷害轉化為高額護盾。",
     baseStats: { str: 16, dex: 13, con: 15, int: 10, wis: 15, cha: 12 },
-    hpPerLv: 26,
-    mpPerLv: 12,
-    atkMult: 1.15,
-    hairColor: "#f7c948",
-    eyeColor: "#10b981",
-    armorColor: "#991b1b",
-    trimColor: "#fbbf24",
-    haloColor: "#fde68a"
+    hpPerLv: 26, mpPerLv: 12, atkMult: 1.15,
+    hairColor: "#f7c948", eyeColor: "#10b981", armorColor: "#991b1b", trimColor: "#fbbf24", haloColor: "#fde68a"
   },
   royal: {
     id: "royal",
@@ -516,14 +523,8 @@ const CLASSES = {
     theme: "君主威嚴 · 統御光環",
     desc: "天堂經典領導者，均衡發展各屬性，擅長團隊增益與穩定輸出。",
     baseStats: { str: 14, dex: 12, con: 14, int: 11, wis: 12, cha: 18 },
-    hpPerLv: 22,
-    mpPerLv: 11,
-    atkMult: 1.05,
-    hairColor: "#d97706",
-    eyeColor: "#38bdf8",
-    armorColor: "#1e3a8a",
-    trimColor: "#facc15",
-    haloColor: "#93c5fd"
+    hpPerLv: 22, mpPerLv: 11, atkMult: 1.05,
+    hairColor: "#d97706", eyeColor: "#38bdf8", armorColor: "#1e3a8a", trimColor: "#facc15", haloColor: "#93c5fd"
   },
   knight: {
     id: "knight",
@@ -531,14 +532,8 @@ const CLASSES = {
     theme: "重裝近戰 · 高體高攻",
     desc: "擁有頂尖近戰體魄與物理爆發力，前線衝鋒主力。",
     baseStats: { str: 18, dex: 12, con: 17, int: 8, wis: 10, cha: 10 },
-    hpPerLv: 30,
-    mpPerLv: 7,
-    atkMult: 1.25,
-    hairColor: "#64748b",
-    eyeColor: "#f87171",
-    armorColor: "#334155",
-    trimColor: "#e2e8f0",
-    haloColor: "#fca5a5"
+    hpPerLv: 30, mpPerLv: 7, atkMult: 1.25,
+    hairColor: "#64748b", eyeColor: "#f87171", armorColor: "#334155", trimColor: "#e2e8f0", haloColor: "#fca5a5"
   },
   elf: {
     id: "elf",
@@ -546,14 +541,8 @@ const CLASSES = {
     theme: "森林精靈 · 敏捷暴擊",
     desc: "高敏捷與精準命中，擅長連擊與暴擊輸出。",
     baseStats: { str: 12, dex: 18, con: 12, int: 13, wis: 14, cha: 10 },
-    hpPerLv: 19,
-    mpPerLv: 15,
-    atkMult: 1.12,
-    hairColor: "#a7f3d0",
-    eyeColor: "#34d399",
-    armorColor: "#065f46",
-    trimColor: "#6ee7b7",
-    haloColor: "#a7f3d0"
+    hpPerLv: 19, mpPerLv: 15, atkMult: 1.12,
+    hairColor: "#a7f3d0", eyeColor: "#34d399", armorColor: "#065f46", trimColor: "#6ee7b7", haloColor: "#a7f3d0"
   },
   wizard: {
     id: "wizard",
@@ -561,14 +550,8 @@ const CLASSES = {
     theme: "元素秘法 · 高魔高魔防",
     desc: "精通法術傷害與精神魔防，技能爆發力極高。",
     baseStats: { str: 9, dex: 11, con: 11, int: 18, wis: 18, cha: 10 },
-    hpPerLv: 15,
-    mpPerLv: 24,
-    atkMult: 1.0,
-    hairColor: "#c084fc",
-    eyeColor: "#e879f9",
-    armorColor: "#4c1d95",
-    trimColor: "#d8b4fe",
-    haloColor: "#e9d5ff"
+    hpPerLv: 15, mpPerLv: 24, atkMult: 1.0,
+    hairColor: "#c084fc", eyeColor: "#e879f9", armorColor: "#4c1d95", trimColor: "#d8b4fe", haloColor: "#e9d5ff"
   },
   darkelf: {
     id: "darkelf",
@@ -576,14 +559,8 @@ const CLASSES = {
     theme: "暗影刺客 · 極限暴擊",
     desc: "追求極致傷害與暴擊率，出手狠辣。",
     baseStats: { str: 16, dex: 17, con: 12, int: 12, wis: 11, cha: 9 },
-    hpPerLv: 20,
-    mpPerLv: 13,
-    atkMult: 1.28,
-    hairColor: "#94a3b8",
-    eyeColor: "#fb7185",
-    armorColor: "#1f2937",
-    trimColor: "#a855f7",
-    haloColor: "#c084fc"
+    hpPerLv: 20, mpPerLv: 13, atkMult: 1.28,
+    hairColor: "#94a3b8", eyeColor: "#fb7185", armorColor: "#1f2937", trimColor: "#a855f7", haloColor: "#c084fc"
   }
 };
 
@@ -596,51 +573,43 @@ const SKILLS = [
 ];
 
 const MORPHS = [
-  { id: "none", name: "未變身（原貌）", unlocked: true, atkBonus: 0, critBonus: 0, aspdMult: 1.0, desc: "保持原始職業模組外觀。" },
-  { id: "orc_warrior", name: "歐克戰士", unlocked: true, atkBonus: 12, critBonus: 4, aspdMult: 1.12, desc: "攻擊 +12、暴擊 +4%、攻速 +12%。" },
-  { id: "death_knight", name: "死亡騎士", unlocked: true, atkBonus: 28, critBonus: 8, aspdMult: 1.25, desc: "經典變身！攻擊 +28、暴擊 +8%、攻速 +25%。" },
-  { id: "blood_seraph", name: "血精靈熾天使", unlocked: true, atkBonus: 45, critBonus: 14, aspdMult: 1.35, desc: "聖光羽翼變身：攻擊 +45、暴擊 +14%、攻速 +35%。" }
+  { id: "none", name: "未變身（原貌）", atkBonus: 0, critBonus: 0, aspdMult: 1.0, desc: "保持原始職業模組外觀。" },
+  { id: "orc_warrior", name: "歐克戰士", atkBonus: 12, critBonus: 4, aspdMult: 1.12, desc: "攻擊 +12、暴擊 +4%、攻速 +12%。" },
+  { id: "death_knight", name: "死亡騎士", atkBonus: 28, critBonus: 8, aspdMult: 1.25, desc: "經典變身！攻擊 +28、暴擊 +8%、攻速 +25%。" },
+  { id: "blood_seraph", name: "血精靈熾天使", atkBonus: 45, critBonus: 14, aspdMult: 1.35, desc: "聖光羽翼變身：攻擊 +45、暴擊 +14%、攻速 +35%。" }
 ];
 
 const DOLLS = [
-  { id: "bugbear", name: "思克巴女皇娃娃", unlocked: true, atk: 8, hit: 4, wis: 2, desc: "攻擊 +8、命中 +4、精神 +2。" },
-  { id: "ettin", name: "艾爾摩法師娃娃", unlocked: true, atk: 5, hit: 3, wis: 6, desc: "攻擊 +5、命中 +3、精神 +6（強化護盾與魔防）。" },
-  { id: "king_bugbear", name: "巴風特娃娃", unlocked: false, atk: 22, hit: 10, wis: 8, desc: "稀有娃娃：攻擊 +22、命中 +10、精神 +8。" },
-  { id: "antharas_doll", name: "安塔瑞斯娃娃", unlocked: false, atk: 38, hit: 16, wis: 14, desc: "傳說娃娃：攻擊 +38、命中 +16、精神 +14。" }
+  { id: "bugbear", name: "思克巴女皇娃娃", atk: 8, hit: 4, wis: 2, desc: "攻擊 +8、命中 +4、精神 +2。" },
+  { id: "ettin", name: "艾爾摩法師娃娃", atk: 5, hit: 3, wis: 6, desc: "攻擊 +5、命中 +3、精神 +6（強化護盾與魔防）。" },
+  { id: "king_bugbear", name: "巴風特娃娃", atk: 22, hit: 10, wis: 8, desc: "稀有娃娃：攻擊 +22、命中 +10、精神 +8。" },
+  { id: "antharas_doll", name: "安塔瑞斯娃娃", atk: 38, hit: 16, wis: 14, desc: "傳說娃娃：攻擊 +38、命中 +16、精神 +14。" }
 ];
 
 const MAPS = [
   {
-    id: "talking_island",
-    name: "說話之島",
-    range: "Lv.1 ~ Lv.5",
+    id: "talking_island", name: "說話之島", range: "Lv.1 ~ Lv.5",
     mobs: [
       { name: "哥布林", lv: 1, hp: 90, atk: 10, exp: 28, gold: 18 },
       { name: "狼人", lv: 3, hp: 165, atk: 18, exp: 48, gold: 32 }
     ]
   },
   {
-    id: "gludio_dungeon",
-    name: "古魯丁地監",
-    range: "Lv.5 ~ Lv.10",
+    id: "gludio_dungeon", name: "古魯丁地監", range: "Lv.5 ~ Lv.10",
     mobs: [
       { name: "骷髏鬥士", lv: 6, hp: 320, atk: 32, exp: 95, gold: 65 },
       { name: "食屍鬼", lv: 8, hp: 490, atk: 46, exp: 145, gold: 98 }
     ]
   },
   {
-    id: "elven_forest",
-    name: "妖精森林深處",
-    range: "Lv.10 ~ Lv.16",
+    id: "elven_forest", name: "妖精森林深處", range: "Lv.10 ~ Lv.16",
     mobs: [
       { name: "黑長者", lv: 11, hp: 860, atk: 74, exp: 260, gold: 175 },
       { name: "樹精守護者", lv: 14, hp: 1320, atk: 105, exp: 390, gold: 260 }
     ]
   },
   {
-    id: "dragon_valley",
-    name: "龍之谷外圍",
-    range: "Lv.16+",
+    id: "dragon_valley", name: "龍之谷外圍", range: "Lv.16+",
     mobs: [
       { name: "龍騎士", lv: 17, hp: 2200, atk: 155, exp: 680, gold: 450 },
       { name: "遠古巨龍守護者", lv: 22, hp: 3600, atk: 225, exp: 1150, gold: 780 }
@@ -668,138 +637,246 @@ function defaultState() {
     morphId: "none",
     dollId: "bugbear",
     unlockedDolls: ["bugbear", "ettin"],
-    bot: {
-      enabled: false,
-      autoHunt: true,
-      autoPotion: true,
-      autoSkill: true,
-      autoMapUp: true
-    },
+    bot: { enabled: false, autoHunt: true, autoPotion: true, autoSkill: true, autoMapUp: true },
     logs: []
   };
 }
 
-let state = loadState();
-let currentTab = "battle";
-let botTimer = null;
+function getTotalStatsFor(targetState) {
+  const cls = CLASSES[targetState.classId] || CLASSES.paladin;
+  const doll = DOLLS.find(d => d.id === targetState.dollId) || { atk: 0, hit: 0, wis: 0 };
+  const morph = MORPHS.find(m => m.id === targetState.morphId) || { atkBonus: 0, critBonus: 0, aspdMult: 1 };
+  const alloc = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0, ...(targetState.alloc || {}) };
 
-function loadState() {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    return { ...defaultState(), ...parsed, bot: { ...defaultState().bot, ...(parsed.bot || {}) } };
-  } catch {
-    return defaultState();
-  }
+  const str = cls.baseStats.str + alloc.str;
+  const dex = cls.baseStats.dex + alloc.dex;
+  const con = cls.baseStats.con + alloc.con;
+  const intStat = cls.baseStats.int + alloc.int;
+  const wis = cls.baseStats.wis + alloc.wis + (doll.wis || 0);
+  const cha = cls.baseStats.cha + alloc.cha;
+
+  const maxHp = 140 + targetState.level * cls.hpPerLv + (con - 10) * 14;
+  const maxMp = 60 + targetState.level * cls.mpPerLv + (intStat - 10) * 10 + (wis - 10) * 5;
+
+  const initWis = cls.baseStats.wis;
+  const formulaShield = Math.floor(((initWis + targetState.level) * targetState.level) / 2);
+  const wisExtraShield = Math.max(0, (wis - initWis) * 8);
+  const maxShield = Math.max(20, formulaShield + wisExtraShield);
+
+  const dexAtkBonus = Math.floor(dex * 1.4);
+  const atk = Math.floor((str * 2.1 + dexAtkBonus + targetState.level * 4 + (doll.atk || 0) + (morph.atkBonus || 0)) * cls.atkMult);
+  const hit = Math.floor(15 + dex * 2.2 + targetState.level * 1.5 + (doll.hit || 0));
+  const crit = Math.min(85, Math.floor(5 + dex * 0.9 + (morph.critBonus || 0)));
+  const mr = Math.floor(10 + wis * 2.5 + targetState.level * 1.2);
+
+  return { str, dex, con, int: intStat, wis, cha, maxHp, maxMp, maxShield, atk, hit, crit, mr, aspdMult: morph.aspdMult || 1 };
 }
 
+function getTotalStats() {
+  return getTotalStatsFor(state);
+}
+
+function loadAccountStore() {
+  try {
+    const raw = localStorage.getItem(MULTI_SAVE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.accounts && Object.keys(parsed.accounts).length > 0) {
+        return parsed;
+      }
+    }
+    const legacyRaw = localStorage.getItem(LEGACY_SAVE_KEY);
+    if (legacyRaw) {
+      const legacyState = { ...defaultState(), ...JSON.parse(legacyRaw) };
+      const accName = legacyState.name || "銀月聖騎士";
+      return { currentAccount: accName, accounts: { [accName]: legacyState } };
+    }
+  } catch {}
+  const initChar = defaultState();
+  const s = getTotalStatsFor(initChar);
+  initChar.hp = s.maxHp;
+  initChar.mp = s.maxMp;
+  return { currentAccount: initChar.name, accounts: { [initChar.name]: initChar } };
+}
+
+let accountStore = loadAccountStore();
+let state = {
+  ...defaultState(),
+  ...accountStore.accounts[accountStore.currentAccount],
+  alloc: { ...defaultState().alloc, ...(accountStore.accounts[accountStore.currentAccount]?.alloc || {}) },
+  bot: { ...defaultState().bot, ...(accountStore.accounts[accountStore.currentAccount]?.bot || {}) }
+};
+let botTimer = null;
+
 function saveGame(notify = false) {
-  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-  if (notify) addLog("💾 遊戲進度已儲存至本機離線存檔。", "c-bot");
+  accountStore.accounts[accountStore.currentAccount] = state;
+  localStorage.setItem(MULTI_SAVE_KEY, JSON.stringify(accountStore));
+  if (notify) addLog(`💾 帳號【${accountStore.currentAccount}】進度已儲存。`, "c-bot");
 }
 
 function exportSave() {
-  const dataStr = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  const dataStr = btoa(unescape(encodeURIComponent(JSON.stringify(accountStore))));
   navigator.clipboard?.writeText(dataStr).catch(() => {});
-  prompt("已產生存檔代碼（已嘗試複製到剪貼簿），請妥善保存：", dataStr);
+  prompt("已產出全部離線帳號存檔代碼（已嘗試複製）：", dataStr);
 }
 
 function importSavePrompt() {
   const code = prompt("請貼上先前匯出的存檔代碼：");
   if (!code) return;
   try {
-    const json = decodeURIComponent(escape(atob(code.trim())));
-    const next = JSON.parse(json);
-    state = { ...defaultState(), ...next };
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+    if (parsed && parsed.accounts && parsed.currentAccount) {
+      accountStore = parsed;
+    } else {
+      const next = { ...defaultState(), ...parsed };
+      const accName = next.name || accountStore.currentAccount;
+      accountStore.accounts[accName] = next;
+      accountStore.currentAccount = accName;
+    }
+    state = { ...defaultState(), ...accountStore.accounts[accountStore.currentAccount] };
     syncMobHp();
     saveGame(true);
     renderAll();
+    updateBotLoop();
     addLog("📥 存檔匯入成功！", "c-bot");
   } catch {
     alert("存檔代碼格式無效！");
   }
 }
 
-function resetGame() {
-  if (!confirm("確定要重置角色與所有進度嗎？")) return;
-  state = defaultState();
+function resetCurrentAccount() {
+  if (!confirm(`確定要重置帳號【${accountStore.currentAccount}】的角色進度嗎？`)) return;
+  const keepName = state.name;
+  const fresh = defaultState();
+  fresh.name = keepName;
+  const s = getTotalStatsFor(fresh);
+  fresh.hp = s.maxHp;
+  fresh.mp = s.maxMp;
+  state = fresh;
   saveGame(false);
   renderAll();
-  addLog("🔄 已建立全新角色。", "c-gold");
+  updateBotLoop();
+  addLog(`🔄 已重置【${keepName}】的角色進度。`, "c-gold");
 }
 
-function expNeeded(lv) {
-  return Math.floor(80 * Math.pow(lv, 1.45));
+function openAccountModal() {
+  document.getElementById("renameInput").value = state.name;
+  renderAccountList();
+  document.getElementById("accountModal").style.display = "flex";
 }
 
-function getTotalStats() {
-  const cls = CLASSES[state.classId];
-  const doll = DOLLS.find(d => d.id === state.dollId) || { atk: 0, hit: 0, wis: 0 };
-  const morph = MORPHS.find(m => m.id === state.morphId) || { atkBonus: 0, critBonus: 0, aspdMult: 1 };
+function closeAccountModal() {
+  document.getElementById("accountModal").style.display = "none";
+}
 
-  const str = cls.baseStats.str + state.alloc.str;
-  const dex = cls.baseStats.dex + state.alloc.dex;
-  const con = cls.baseStats.con + state.alloc.con;
-  const intStat = cls.baseStats.int + state.alloc.int;
-  const wis = cls.baseStats.wis + state.alloc.wis + (doll.wis || 0);
-  const cha = cls.baseStats.cha + state.alloc.cha;
+function renameCurrentChar() {
+  const newName = document.getElementById("renameInput").value.trim();
+  if (!newName) return alert("請輸入有效的角色名稱！");
+  state.name = newName;
+  saveGame(true);
+  renderAll();
+  renderAccountList();
+  addLog(`✏️ 角色名稱已更新為【${newName}】。`, "c-gold");
+}
 
-  const maxHp = 140 + state.level * cls.hpPerLv + (con - 10) * 14;
-  const maxMp = 60 + state.level * cls.mpPerLv + (intStat - 10) * 10 + (wis - 10) * 5;
+function createAccount() {
+  const accName = document.getElementById("newAccNameInput").value.trim();
+  const classId = document.getElementById("newAccClassSelect").value;
+  if (!accName) return alert("請輸入新帳號／角色名稱！");
+  if (accountStore.accounts[accName]) return alert("此帳號名稱已存在，請換一個名稱！");
 
-  // 護盾值計算方式：(初始精神 + 等級) * 等級 / 2，並加上精神額外加成
-  const initWis = cls.baseStats.wis;
-  const formulaShield = Math.floor(((initWis + state.level) * state.level) / 2);
-  const wisExtraShield = Math.max(0, (wis - initWis) * 8);
-  const maxShield = Math.max(20, formulaShield + wisExtraShield);
+  saveGame(false);
+  const fresh = defaultState();
+  fresh.name = accName;
+  fresh.classId = classId;
+  const s = getTotalStatsFor(fresh);
+  fresh.hp = s.maxHp;
+  fresh.mp = s.maxMp;
 
-  // 敏(DEX)增加攻擊點數、命中、暴擊
-  const dexAtkBonus = Math.floor(dex * 1.4);
-  const atk = Math.floor((str * 2.1 + dexAtkBonus + state.level * 4 + (doll.atk || 0) + (morph.atkBonus || 0)) * cls.atkMult);
-  const hit = Math.floor(15 + dex * 2.2 + state.level * 1.5 + (doll.hit || 0));
-  const crit = Math.min(85, Math.floor(5 + dex * 0.9 + (morph.critBonus || 0)));
+  accountStore.accounts[accName] = fresh;
+  accountStore.currentAccount = accName;
+  state = fresh;
+  syncMobHp();
+  saveGame(false);
+  document.getElementById("newAccNameInput").value = "";
+  closeAccountModal();
+  renderAll();
+  updateBotLoop();
+  addLog(`🎉 已建立並登入新帳號【${accName}】（${CLASSES[classId].name}）！`, "c-bot");
+}
 
-  // 精神(WIS)增加魔法防禦及護盾值
-  const mr = Math.floor(10 + wis * 2.5 + state.level * 1.2);
-
-  return {
-    str, dex, con, int: intStat, wis, cha,
-    maxHp, maxMp, maxShield, formulaShield, wisExtraShield,
-    atk, hit, crit, mr,
-    aspdMult: morph.aspdMult || 1
+function switchAccount(accName) {
+  if (!accountStore.accounts[accName]) return;
+  saveGame(false);
+  accountStore.currentAccount = accName;
+  state = {
+    ...defaultState(),
+    ...accountStore.accounts[accName],
+    alloc: { ...defaultState().alloc, ...(accountStore.accounts[accName].alloc || {}) },
+    bot: { ...defaultState().bot, ...(accountStore.accounts[accName].bot || {}) }
   };
+  syncMobHp();
+  saveGame(false);
+  closeAccountModal();
+  renderAll();
+  updateBotLoop();
+  addLog(`🔑 已切換至帳號【${accName}】（${state.name} · Lv.${state.level}）。`, "c-bot");
 }
 
-function getCurrentMap() {
-  return MAPS.find(m => m.id === state.mapId) || MAPS[0];
+function deleteAccount(accName) {
+  const keys = Object.keys(accountStore.accounts);
+  if (keys.length <= 1) return alert("至少需保留一個離線帳號！");
+  if (!confirm(`確定要刪除帳號【${accName}】的存檔嗎？`)) return;
+  delete accountStore.accounts[accName];
+  if (accountStore.currentAccount === accName) {
+    const nextKey = Object.keys(accountStore.accounts)[0];
+    accountStore.currentAccount = nextKey;
+    state = { ...defaultState(), ...accountStore.accounts[nextKey] };
+  }
+  saveGame(false);
+  renderAll();
+  renderAccountList();
 }
 
+function renderAccountList() {
+  const box = document.getElementById("accountListBox");
+  box.innerHTML = Object.entries(accountStore.accounts).map(([accKey, data]) => {
+    const isCurrent = accKey === accountStore.currentAccount;
+    const clsName = CLASSES[data.classId]?.name || "冒險者";
+    const safeKey = accKey.replace(/'/g, "\\'");
+    return `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:var(--bg-card); padding:8px 10px; border-radius:6px; border:1px solid ${isCurrent ? "var(--emerald)" : "rgba(255,255,255,0.08)"};">
+        <div>
+          <strong style="color:#fff;">${accKey}</strong>
+          <span style="font-size:0.76rem; color:var(--muted); margin-left:6px;">(${data.name || accKey} · Lv.${data.level || 1} ${clsName})</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button ${isCurrent ? "disabled" : ""} onclick="switchAccount('${safeKey}')">${isCurrent ? "使用中" : "登入"}</button>
+          <button ${isCurrent ? "disabled" : ""} onclick="deleteAccount('${safeKey}')">刪除</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function expNeeded(lv) { return Math.floor(80 * Math.pow(lv, 1.45)); }
+function getCurrentMap() { return MAPS.find(m => m.id === state.mapId) || MAPS[0]; }
 function getCurrentMob() {
   const map = getCurrentMap();
   if (state.mobIndex >= map.mobs.length) state.mobIndex = 0;
   return map.mobs[state.mobIndex];
 }
-
 function syncMobHp() {
   const mob = getCurrentMob();
-  if (!state.mobHp || state.mobHp <= 0 || state.mobHp > mob.hp) {
-    state.mobHp = mob.hp;
-  }
+  if (!state.mobHp || state.mobHp <= 0 || state.mobHp > mob.hp) state.mobHp = mob.hp;
 }
-
 function addLog(msg, clsName = "") {
-  const now = new Date();
-  const t = now.toTimeString().slice(0, 8);
+  const t = new Date().toTimeString().slice(0, 8);
   state.logs.unshift({ t, msg, clsName });
   if (state.logs.length > 90) state.logs.pop();
   renderLogs();
 }
-
-function clearLogs() {
-  state.logs = [];
-  renderLogs();
-}
+function clearLogs() { state.logs = []; renderLogs(); }
 
 function addShield(amount, sourceLabel = "攻擊轉化") {
   const stats = getTotalStats();
@@ -807,34 +884,21 @@ function addShield(amount, sourceLabel = "攻擊轉化") {
   const before = state.shield;
   state.shield = Math.min(stats.maxShield, state.shield + Math.floor(amount));
   const gained = state.shield - before;
-  if (gained > 0) {
-    addLog(`🛡️ [${sourceLabel}] 獲得 +${gained} 護盾（目前 ${state.shield}/${stats.maxShield}）`, "c-shield");
-  }
+  if (gained > 0) addLog(`🛡️ [${sourceLabel}] 獲得 +${gained} 護盾（目前 ${state.shield}/${stats.maxShield}）`, "c-shield");
   return gained;
 }
 
 function playerAttack(skillObj = null) {
   const stats = getTotalStats();
   const mob = getCurrentMob();
-
-  if (state.hp <= 0) {
-    respawnOrHeal();
-    return;
-  }
+  if (state.hp <= 0) { respawnOrHeal(); return; }
 
   if (skillObj) {
-    if (state.level < skillObj.reqLv) {
-      addLog(`⚠️ 尚未達到 Lv.${skillObj.reqLv}，無法施放 ${skillObj.name}。`);
-      return;
-    }
-    if (state.mp < skillObj.mp) {
-      addLog(`💧 魔力不足，無法施放 ${skillObj.name}。`);
-      return;
-    }
+    if (state.level < skillObj.reqLv) return addLog(`⚠️ 尚未達到 Lv.${skillObj.reqLv}，無法施放 ${skillObj.name}。`);
+    if (state.mp < skillObj.mp) return addLog(`💧 魔力不足，無法施放 ${skillObj.name}。`);
     state.mp -= skillObj.mp;
   }
 
-  // 命中判定
   const hitChance = Math.min(98, Math.max(45, 75 + stats.hit - mob.lv * 3));
   if (Math.random() * 100 > hitChance) {
     addLog(`💨 攻擊 ${mob.name} 未命中！`);
@@ -846,23 +910,16 @@ function playerAttack(skillObj = null) {
   const isCrit = Math.random() * 100 < stats.crit;
   const mult = skillObj ? skillObj.mult : 1.0;
   const variance = 0.92 + Math.random() * 0.16;
-  let dmg = Math.max(5, Math.floor(stats.atk * mult * variance * (isCrit ? 1.65 : 1.0)));
+  const dmg = Math.max(5, Math.floor(stats.atk * mult * variance * (isCrit ? 1.65 : 1.0)));
 
   state.mobHp -= dmg;
   const tag = skillObj ? `【${skillObj.name}】` : "【普攻】";
   addLog(`${tag} 對 ${mob.name} 造成 ${dmg} 點${isCrit ? "暴擊" : ""}傷害！`, isCrit ? "c-gold" : "c-dmg");
 
-  // 角色攻擊特色：攻擊 30% 會轉化成護盾
-  const shieldFromAttack = Math.floor(dmg * 0.30);
-  const extraShield = skillObj ? (skillObj.shieldBonus || 0) : 0;
-  addShield(shieldFromAttack + extraShield, skillObj ? skillObj.name : "攻擊30%轉護盾");
+  addShield(Math.floor(dmg * 0.30) + (skillObj ? (skillObj.shieldBonus || 0) : 0), skillObj ? skillObj.name : "攻擊30%轉護盾");
 
-  if (state.mobHp <= 0) {
-    handleMobDefeated(mob);
-  } else {
-    mobCounterAttack();
-  }
-
+  if (state.mobHp <= 0) handleMobDefeated(mob);
+  else mobCounterAttack();
   renderAll();
 }
 
@@ -873,20 +930,17 @@ function mobCounterAttack() {
 
   let rawDmg = Math.max(1, Math.floor(mob.atk * (0.88 + Math.random() * 0.24) - stats.mr * 0.25));
   let absorbed = 0;
-
   if (state.shield > 0) {
     absorbed = Math.min(state.shield, rawDmg);
     state.shield -= absorbed;
     rawDmg -= absorbed;
   }
-
   state.hp = Math.max(0, state.hp - rawDmg);
   if (absorbed > 0) {
     addLog(`🛡️ 護盾吸收了 ${mob.name} ${absorbed} 點傷害${rawDmg > 0 ? `，剩餘 ${rawDmg} 傷及 HP` : "（完全格擋）"}！`, "c-shield");
   } else {
     addLog(`👾 ${mob.name} 攻擊你造成 ${rawDmg} 點傷害！`, "c-dmg");
   }
-
   if (state.hp <= 0) {
     addLog(`💀 你在戰鬥中倒下了！已自動回到聖殿恢復生命。`, "c-dmg");
     respawnOrHeal();
@@ -898,7 +952,6 @@ function handleMobDefeated(mob) {
   state.gold += mob.gold;
   addLog(`🏆 擊敗 ${mob.name}！獲得 +${mob.exp} 經驗、+${mob.gold} 金幣。`, "c-gold");
 
-  // 升級檢查
   while (state.exp >= expNeeded(state.level)) {
     state.exp -= expNeeded(state.level);
     state.level += 1;
@@ -909,19 +962,14 @@ function handleMobDefeated(mob) {
     addLog(`🎉 恭喜升級至 Lv.${state.level}！獲得 +3 屬性點數，並解鎖對應等級技能！`, "c-bot");
   }
 
-  // 切換下一隻怪物
   const map = getCurrentMap();
   state.mobIndex = (state.mobIndex + 1) % map.mobs.length;
   state.mobHp = getCurrentMob().hp;
 
-  // 自動升圖檢查
   if (state.bot.enabled && state.bot.autoMapUp) {
     const idx = MAPS.findIndex(m => m.id === state.mapId);
-    if (idx < MAPS.length - 1) {
-      const nextLvReq = (idx + 1) * 5;
-      if (state.level >= nextLvReq) {
-        selectMap(MAPS[idx + 1].id, true);
-      }
+    if (idx < MAPS.length - 1 && state.level >= (idx + 1) * 5) {
+      selectMap(MAPS[idx + 1].id, true);
     }
   }
 }
@@ -929,19 +977,13 @@ function handleMobDefeated(mob) {
 function drinkPotion(type) {
   const stats = getTotalStats();
   if (type === "hp") {
-    if (state.hpPot <= 0) {
-      addLog("⚠️ 紅水已耗盡！");
-      return;
-    }
+    if (state.hpPot <= 0) return addLog("⚠️ 紅水已耗盡！");
     state.hpPot -= 1;
     const heal = Math.floor(stats.maxHp * 0.45);
     state.hp = Math.min(stats.maxHp, state.hp + heal);
     addLog(`🧪 使用紅水，恢復 ${heal} HP。`, "c-bot");
   } else {
-    if (state.mpPot <= 0) {
-      addLog("⚠️ 藍水已耗盡！");
-      return;
-    }
+    if (state.mpPot <= 0) return addLog("⚠️ 藍水已耗盡！");
     state.mpPot -= 1;
     const heal = Math.floor(stats.maxMp * 0.5);
     state.mp = Math.min(stats.maxMp, state.mp + heal);
@@ -951,10 +993,7 @@ function drinkPotion(type) {
 }
 
 function buyPotions() {
-  if (state.gold < 100) {
-    addLog("⚠️ 金幣不足 100，無法購買藥水補給。");
-    return;
-  }
+  if (state.gold < 100) return addLog("⚠️ 金幣不足 100，無法購買藥水補給。");
   state.gold -= 100;
   state.hpPot += 15;
   state.mpPot += 15;
@@ -1007,6 +1046,7 @@ function selectMorph(morphId) {
   const m = MORPHS.find(x => x.id === morphId);
   addLog(`🦋 變身為【${m.name}】！`, "c-skill");
   renderAll();
+  updateBotLoop();
 }
 
 function selectDoll(dollId) {
@@ -1018,13 +1058,9 @@ function selectDoll(dollId) {
 }
 
 function summonDollGacha() {
-  if (state.gold < 500) {
-    addLog("⚠️ 召喚魔法娃娃需要 500 金幣！");
-    return;
-  }
+  if (state.gold < 500) return addLog("⚠️ 召喚魔法娃娃需要 500 金幣！");
   state.gold -= 500;
-  const pool = DOLLS;
-  const picked = pool[Math.floor(Math.random() * pool.length)];
+  const picked = DOLLS[Math.floor(Math.random() * DOLLS.length)];
   if (!state.unlockedDolls.includes(picked.id)) {
     state.unlockedDolls.push(picked.id);
     state.dollId = picked.id;
@@ -1037,7 +1073,6 @@ function summonDollGacha() {
 }
 
 function switchTab(tab, btnEl) {
-  currentTab = tab;
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   if (btnEl) btnEl.classList.add("active");
   ["battle", "class", "skills", "morph", "doll"].forEach(id => {
@@ -1058,28 +1093,17 @@ function toggleBotOption(key) {
 }
 
 function updateBotLoop() {
-  if (botTimer) {
-    clearInterval(botTimer);
-    botTimer = null;
-  }
+  if (botTimer) { clearInterval(botTimer); botTimer = null; }
   if (!state.bot.enabled) return;
-
   const stats = getTotalStats();
   const intervalMs = Math.max(450, Math.floor(1100 / (stats.aspdMult || 1)));
-
   botTimer = setInterval(() => {
     if (!state.bot.enabled) return;
     const s = getTotalStats();
-
     if (state.bot.autoPotion) {
-      if (state.hp > 0 && state.hp < s.maxHp * 0.55 && state.hpPot > 0) {
-        drinkPotion("hp");
-      }
-      if (state.mp < s.maxMp * 0.35 && state.mpPot > 0) {
-        drinkPotion("mp");
-      }
+      if (state.hp > 0 && state.hp < s.maxHp * 0.55 && state.hpPot > 0) drinkPotion("hp");
+      if (state.mp < s.maxMp * 0.35 && state.mpPot > 0) drinkPotion("mp");
     }
-
     if (state.bot.autoHunt) {
       const learned = SKILLS.filter(sk => state.level >= sk.reqLv && state.mp >= sk.mp);
       if (state.bot.autoSkill && learned.length > 0 && Math.random() < 0.45) {
@@ -1092,34 +1116,26 @@ function updateBotLoop() {
 }
 
 function renderAvatarSvg() {
-  const cls = CLASSES[state.classId];
+  const cls = CLASSES[state.classId] || CLASSES.paladin;
   const isPaladin = state.classId === "paladin";
-  const svg = document.getElementById("charSvg");
-  svg.innerHTML = `
+  document.getElementById("charSvg").innerHTML = `
     <circle cx="40" cy="46" r="34" fill="none" stroke="${cls.haloColor}" stroke-width="2" stroke-dasharray="4 3" opacity="0.75"/>
-    <!-- 血精靈長髮/披風 -->
     <path d="M22 28 Q40 8 58 28 L63 66 L17 66 Z" fill="${cls.hairColor}" opacity="0.9"/>
-    <!-- 血精靈尖耳 -->
     <polygon points="18,36 7,31 20,42" fill="#fcd5b5"/>
     <polygon points="62,36 73,31 60,42" fill="#fcd5b5"/>
-    <!-- 臉部 -->
     <circle cx="40" cy="36" r="14" fill="#fde2c8"/>
-    <!-- 眼眸 -->
     <circle cx="35" cy="36" r="2.4" fill="${cls.eyeColor}"/>
     <circle cx="45" cy="36" r="2.4" fill="${cls.eyeColor}"/>
     ${isPaladin ? `<path d="M31 32 L38 34 M49 32 L42 34" stroke="${cls.trimColor}" stroke-width="1.5"/>` : ""}
-    <!-- 盔甲軀幹 -->
     <rect x="24" y="50" width="32" height="26" rx="6" fill="${cls.armorColor}" stroke="${cls.trimColor}" stroke-width="2"/>
-    <!-- 聖光徽章 -->
     <polygon points="40,55 44,63 40,71 36,63" fill="${cls.trimColor}"/>
-    <!-- 長劍 -->
     <rect x="61" y="24" width="4" height="36" rx="1" fill="#e2e8f0"/>
     <rect x="57" y="48" width="12" height="3" fill="${cls.trimColor}"/>
   `;
 }
 
 function renderAll() {
-  const cls = CLASSES[state.classId];
+  const cls = CLASSES[state.classId] || CLASSES.paladin;
   const stats = getTotalStats();
   const mob = getCurrentMob();
   const map = getCurrentMap();
@@ -1129,6 +1145,7 @@ function renderAll() {
   state.mp = Math.min(stats.maxMp, state.mp);
   state.shield = Math.min(stats.maxShield, state.shield);
 
+  document.getElementById("topAccountName").textContent = accountStore.currentAccount;
   document.getElementById("topGold").textContent = state.gold.toLocaleString();
   document.getElementById("statPointsBadge").textContent = `可用點數: ${state.statPoints}`;
   document.getElementById("charName").textContent = state.name;
@@ -1139,13 +1156,10 @@ function renderAll() {
 
   document.getElementById("hpText").textContent = `${state.hp} / ${stats.maxHp}`;
   document.getElementById("hpBar").style.width = `${(state.hp / stats.maxHp) * 100}%`;
-
   document.getElementById("shText").textContent = `${state.shield} / ${stats.maxShield}`;
   document.getElementById("shBar").style.width = `${(state.shield / stats.maxShield) * 100}%`;
-
   document.getElementById("mpText").textContent = `${state.mp} / ${stats.maxMp}`;
   document.getElementById("mpBar").style.width = `${(state.mp / stats.maxMp) * 100}%`;
-
   document.getElementById("xpText").textContent = `${state.exp} / ${reqXp}`;
   document.getElementById("xpBar").style.width = `${Math.min(100, (state.exp / reqXp) * 100)}%`;
 
@@ -1157,12 +1171,8 @@ function renderAll() {
   `;
 
   const allocLabels = [
-    ["str", "力量 (STR)"],
-    ["dex", "敏捷 (DEX)"],
-    ["con", "體質 (CON)"],
-    ["int", "智力 (INT)"],
-    ["wis", "精神 (WIS)"],
-    ["cha", "魅力 (CHA)"]
+    ["str", "力量 (STR)"], ["dex", "敏捷 (DEX)"], ["con", "體質 (CON)"],
+    ["int", "智力 (INT)"], ["wis", "精神 (WIS)"], ["cha", "魅力 (CHA)"]
   ];
   document.getElementById("allocContainer").innerHTML = allocLabels.map(([k, label]) => `
     <div class="alloc-row">
@@ -1171,7 +1181,6 @@ function renderAll() {
     </div>
   `).join("");
 
-  // 戰鬥舞台
   document.getElementById("currentMapName").textContent = map.name;
   document.getElementById("currentMapRange").textContent = `(${map.range})`;
   document.getElementById("pCombatTitle").textContent = `${state.name} (${cls.name} Lv.${state.level})`;
@@ -1181,7 +1190,6 @@ function renderAll() {
   document.getElementById("mHpBar").style.width = `${Math.max(0, (state.mobHp / mob.hp) * 100)}%`;
   document.getElementById("mCombatSub").textContent = `HP ${Math.max(0, state.mobHp)}/${mob.hp} · 攻 ${mob.atk} · 經驗 ${mob.exp} · 金幣 ${mob.gold}`;
 
-  // 技能快捷列
   document.getElementById("skillBar").innerHTML = SKILLS.map(sk => {
     const unlocked = state.level >= sk.reqLv;
     return `<button ${(!unlocked || state.mp < sk.mp) ? "disabled" : ""} onclick='playerAttack(${JSON.stringify(sk)})'>
@@ -1189,7 +1197,6 @@ function renderAll() {
     </button>`;
   }).join("");
 
-  // 地圖卡片
   document.getElementById("mapGrid").innerHTML = MAPS.map(m => `
     <div class="card ${m.id === state.mapId ? "equipped" : ""}">
       <div>
@@ -1201,7 +1208,6 @@ function renderAll() {
     </div>
   `).join("");
 
-  // 職業卡片
   document.getElementById("classGrid").innerHTML = Object.values(CLASSES).map(c => `
     <div class="card ${c.id === state.classId ? "equipped" : ""}">
       <div>
@@ -1213,7 +1219,6 @@ function renderAll() {
     </div>
   `).join("");
 
-  // 技能卡片
   document.getElementById("skillGrid").innerHTML = SKILLS.map(sk => {
     const learned = state.level >= sk.reqLv;
     return `
@@ -1230,7 +1235,6 @@ function renderAll() {
     `;
   }).join("");
 
-  // 變身卡片
   document.getElementById("morphGrid").innerHTML = MORPHS.map(m => `
     <div class="card ${m.id === state.morphId ? "equipped" : ""}">
       <div>
@@ -1241,7 +1245,6 @@ function renderAll() {
     </div>
   `).join("");
 
-  // 娃娃卡片
   document.getElementById("dollGrid").innerHTML = DOLLS.map(d => {
     const has = state.unlockedDolls.includes(d.id);
     const active = state.dollId === d.id;
@@ -1292,7 +1295,7 @@ function renderLogs() {
 
 syncMobHp();
 if (state.logs.length === 0) {
-  addLog("🌟 歡迎來到《天堂M 離線版 · 聖騎士紀元》！攻擊 30% 傷害將轉化為護盾。", "c-gold");
+  addLog(`🌟 歡迎【${accountStore.currentAccount}】來到《天堂M 離線版 · 聖騎士紀元》！`, "c-gold");
 }
 renderAll();
 updateBotLoop();
