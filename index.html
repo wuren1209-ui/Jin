@@ -16,8 +16,8 @@
             --gold-light: #f6e27a;
             --gold-mid: #d4af37;
             --gold-dark: #7a5c18;
-            --obsidian: #0a0b0e;
-            --panel-bg: rgba(14, 16, 22, 0.92);
+            --obsidian: #07080b;
+            --panel-bg: rgba(14, 16, 22, 0.94);
         }
 
         * {
@@ -66,6 +66,36 @@
         .gothic-btn:disabled {
             opacity: 0.4;
             cursor: not-allowed;
+        }
+
+        /* 天堂W 金屬浮雕進入遊戲大按鈕 */
+        .lw-start-btn {
+            background: linear-gradient(180deg, #9a6b19 0%, #5c3d0a 48%, #3d2704 52%, #6e4a0e 100%);
+            border: 1px solid #fde047;
+            box-shadow: 0 0 25px rgba(234, 179, 8, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+            color: #fef9c3;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .lw-start-btn:hover {
+            filter: brightness(1.15);
+            box-shadow: 0 0 35px rgba(250, 204, 21, 0.75), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+            transform: translateY(-1px);
+        }
+
+        .lw-start-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* TOUCH TO START 脈衝金光字樣 */
+        @keyframes touchPulse {
+            0%, 100% { opacity: 0.55; text-shadow: 0 0 8px rgba(250, 204, 21, 0.3); }
+            50% { opacity: 1; text-shadow: 0 0 22px rgba(253, 224, 71, 0.95), 0 0 40px rgba(217, 119, 6, 0.8); }
+        }
+        .touch-to-start-anim {
+            animation: touchPulse 2.2s infinite ease-in-out;
         }
 
         /* AUTO 自動狩獵呼吸金光特效 */
@@ -138,7 +168,6 @@
             height: 100%;
         }
 
-        /* 自訂暗金捲軸 */
         ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: #0c0d12; }
         ::-webkit-scrollbar-thumb { background: #6b5218; border-radius: 3px; }
@@ -152,55 +181,181 @@
     <!-- 全螢幕閃光與震動覆蓋層 -->
     <div id="screenFlash" class="pointer-events-none fixed inset-0 z-40"></div>
 
-    <!-- ================= 登入 / 創角 / 職業選擇畫面 ================= -->
-    <div id="charCreateModal" class="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-3 md:p-5 overflow-y-auto">
-        <div class="text-center mb-3 md:mb-5">
-            <div class="text-[11px] md:text-xs tracking-[0.35em] text-amber-500/90 font-cinzel mb-1">LINEAGE W : DARK CHRONICLE</div>
-            <h1 class="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-500 to-amber-800 drop-shadow-[0_2px_10px_rgba(212,175,55,0.45)]">
-                天堂W：血盟之誓
-            </h1>
-            <p class="text-stone-400 text-xs md:text-sm mt-1">選擇你的血脈，踏入亞丁大陸的無盡征途（支援離線存檔與血精靈聖騎士）</p>
+    <!-- ================= 第一階段：正宗《天堂W》標題與世界伺服器登入畫面 ================= -->
+    <div id="lwTitleScreen" class="fixed inset-0 z-50 bg-[#07080b] flex flex-col justify-between overflow-hidden">
+        <!-- 暗黑史詩動態背景畫布 (血色月光、哥德大教堂剪影、飄落火星餘燼) -->
+        <canvas id="titleBgCanvas" class="absolute inset-0 z-0 pointer-events-none"></canvas>
+
+        <!-- 頂部版本資訊與重置工具列 -->
+        <div class="relative z-10 flex items-center justify-between px-4 py-3 text-[11px] text-stone-400">
+            <div class="flex items-center gap-2">
+                <span class="px-1.5 py-0.5 rounded bg-red-950/80 border border-red-700/70 text-red-300 font-bold">15+</span>
+                <span class="font-cinzel tracking-wider text-stone-400">OFFLINE EDITION · VER 2.5</span>
+                <span id="storageModeTag" class="px-2 py-0.5 rounded bg-stone-900/90 border border-stone-700 text-[10px] text-emerald-400">本地存檔就緒</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="btnTitleClearCache" type="button" class="gothic-btn px-2.5 py-1 rounded text-[11px] text-stone-300 hover:text-rose-300">
+                    🔄 清除快取重置
+                </button>
+            </div>
         </div>
 
-        <!-- 偵測到現有存檔時的快速登入橫幅 -->
-        <div id="existingSaveBanner" class="hidden w-full max-w-2xl mb-4 gothic-panel rounded-lg p-3 flex flex-col sm:flex-row items-center justify-between gap-2.5 border-emerald-500/80 bg-emerald-950/20">
-            <div class="flex items-center gap-2.5 text-left">
-                <span id="savedCharIcon" class="text-2xl">⚜️</span>
-                <div>
-                    <div class="text-xs font-bold text-emerald-300">偵測到本地血盟存檔</div>
-                    <div id="savedCharSummary" class="text-[11px] text-stone-300">Lv.1 聖騎士 · 奎爾薩拉斯之光</div>
+        <!-- 中央史詩標題 LOGO -->
+        <div id="titleCenterClickArea" class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 text-center cursor-pointer">
+            <div class="text-xs md:text-sm tracking-[0.45em] text-amber-400/90 font-cinzel mb-2 drop-shadow">
+                WORLDWIDE DARK FANTASY MMORPG
+            </div>
+            <div class="relative inline-block">
+                <h1 class="font-cinzel text-4xl sm:text-6xl md:text-7xl font-black tracking-[0.14em] text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amber-400 to-amber-800 drop-shadow-[0_4px_24px_rgba(212,175,55,0.55)]">
+                    LINEAGE W
+                </h1>
+                <div class="text-2xl sm:text-4xl font-black tracking-[0.25em] text-amber-200/95 -mt-1 md:-mt-2 drop-shadow-[0_2px_12px_rgba(0,0,0,1)]">
+                    天堂W：暗黑紀元
                 </div>
             </div>
-            <div class="flex items-center gap-2 w-full sm:w-auto">
-                <button id="btnContinueSave" type="button" onclick="continueSavedGame()" class="gothic-btn flex-1 sm:flex-initial px-4 py-1.5 rounded text-xs font-bold text-emerald-200 border-emerald-500">
-                    ▶ 繼續冒險
+            <div class="w-64 sm:w-96 h-[1px] bg-gradient-to-r from-transparent via-amber-500/80 to-transparent my-4"></div>
+            <p class="text-xs sm:text-sm text-stone-300/90 tracking-widest max-w-md">
+                血盟與榮耀的無盡征途 · 奎爾薩拉斯血精靈聖騎士降臨
+            </p>
+        </div>
+
+        <!-- 底部：世界伺服器選擇器 + TOUCH TO START 按鈕 -->
+        <div class="relative z-10 flex flex-col items-center pb-7 sm:pb-10 px-4 gap-4">
+            <!-- 世界伺服器選擇面板 -->
+            <div class="gothic-panel rounded-lg p-2.5 sm:p-3 w-full max-w-xl">
+                <div class="flex items-center justify-between text-[11px] text-amber-400/90 mb-2 px-1">
+                    <span class="font-bold">🌐 選擇世界伺服器 (WORLD SERVER)</span>
+                    <span id="selectedServerStatus" class="text-emerald-400">● 連線品質：極佳 (離線直連)</span>
+                </div>
+                <div id="serverListGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    <!-- 由 JS 動態渲染伺服器卡片 -->
+                </div>
+            </div>
+
+            <!-- TOUCH TO START 經典觸控進入大廳按鈕 -->
+            <button id="btnTouchToStart" type="button"
+                    class="w-full max-w-md py-3.5 px-6 rounded-lg border border-amber-500/70 bg-gradient-to-r from-transparent via-amber-950/75 to-transparent hover:via-amber-900/80 transition-all cursor-pointer group">
+                <div class="font-cinzel text-lg sm:text-2xl font-black tracking-[0.25em] text-amber-200 touch-to-start-anim group-hover:scale-105 transition-transform">
+                    TOUCH TO START
+                </div>
+                <div class="text-xs text-amber-400/90 tracking-widest mt-0.5">
+                    點擊畫面或此處進入角色大廳
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= 第二階段：正宗《天堂W》角色大廳與創角介面 ================= -->
+    <div id="lwLobbyScreen" class="fixed inset-0 z-50 bg-[#08090d] hidden flex-col justify-between overflow-hidden">
+        <!-- 頂部大廳導覽列 -->
+        <div class="relative z-20 flex items-center justify-between px-3 sm:px-5 py-2.5 bg-black/80 border-b border-amber-800/50">
+            <div class="flex items-center gap-2.5">
+                <button id="btnBackToTitle" type="button" class="gothic-btn px-3 py-1 rounded text-xs flex items-center gap-1">
+                    <span>◀</span>
+                    <span>返回選服</span>
                 </button>
-                <button id="btnWipeSaveLogin" type="button" onclick="wipeSaveAndStay()" class="gothic-btn px-3 py-1.5 rounded text-xs text-rose-300 border-rose-800" title="清除舊存檔並重置">
-                    清除舊檔
-                </button>
+                <div class="h-4 w-[1px] bg-stone-700"></div>
+                <span id="lobbyServerBadge" class="text-xs font-bold text-amber-300">亞丁 01</span>
+                <span class="hidden sm:inline text-xs text-stone-400">| 角色創建與血脈覺醒大廳</span>
+            </div>
+            <div id="lobbyLoginHint" class="text-[11px] text-emerald-400">
+                系統狀態：準備就緒
             </div>
         </div>
 
-        <!-- 五大職業選擇卡片 -->
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 md:gap-3.5 max-w-6xl w-full mb-4" id="classCardsContainer">
-            <!-- 由 JS 動態生成五大職業卡片 -->
+        <!-- 主體三欄式佈局：左側職業徽章欄 / 中央 3D 質感動態預覽舞台 / 右側六維屬性與技能 -->
+        <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-2 sm:gap-3 p-2.5 sm:p-4 overflow-y-auto lg:overflow-hidden">
+
+            <!-- 左側 (3欄)：直列式職業選擇清單 -->
+            <div class="lg:col-span-3 flex flex-col gap-1.5 order-2 lg:order-1">
+                <div class="text-xs font-bold text-amber-400 tracking-wider px-1 flex items-center justify-between">
+                    <span>選擇血脈職業</span>
+                    <span class="text-[10px] text-stone-400 font-cinzel">CLASS SELECT</span>
+                </div>
+                <div id="lobbyClassList" class="grid grid-cols-5 lg:grid-cols-1 gap-1.5">
+                    <!-- 由 JS 動態生成五大職業按鈕 -->
+                </div>
+            </div>
+
+            <!-- 中央 (5欄)：暗黑石造祭壇與角色實時動態預覽舞台 -->
+            <div class="lg:col-span-5 relative gothic-panel rounded-lg min-h-[240px] sm:min-h-[300px] flex flex-col items-center justify-between overflow-hidden order-1 lg:order-2">
+                <!-- 職業標題浮水印 -->
+                <div class="relative z-10 text-center pt-3 pointer-events-none">
+                    <div id="previewClassEn" class="font-cinzel text-xs tracking-[0.35em] text-amber-400/90">PALADIN</div>
+                    <h2 id="previewClassName" class="text-2xl sm:text-3xl font-black text-amber-200 drop-shadow">血精靈 · 聖騎士</h2>
+                </div>
+
+                <!-- 實時繪製角色預覽畫布 -->
+                <canvas id="lobbyPreviewCanvas" class="absolute inset-0 w-full h-full z-0"></canvas>
+
+                <!-- 底部職業特色標籤 -->
+                <div class="relative z-10 w-full p-2.5 bg-gradient-to-t from-black/95 via-black/70 to-transparent text-center pointer-events-none">
+                    <span id="previewPassiveTag" class="inline-block px-3 py-1 rounded-full bg-amber-950/90 border border-amber-500/70 text-[11px] text-amber-200">
+                        ✨ 職業特點：攻擊傷害 30% 自動轉化為聖光護盾
+                    </span>
+                </div>
+            </div>
+
+            <!-- 右側 (4欄)：職業六維能力條與自動習得技能預覽 -->
+            <div class="lg:col-span-4 gothic-panel rounded-lg p-3 flex flex-col justify-between gap-2.5 order-3 overflow-y-auto">
+                <div>
+                    <div class="text-xs font-bold text-amber-400 border-b border-stone-800 pb-1 mb-1.5 flex justify-between">
+                        <span>血脈背景與戰鬥定位</span>
+                        <span id="previewWeaponTag" class="text-[11px] text-stone-300">⚔️ 聖光巨劍</span>
+                    </div>
+                    <p id="previewClassDesc" class="text-xs text-stone-300 leading-relaxed">
+                        來自奎爾薩拉斯的血精靈聖騎士，將聖光之力融入劍術與板甲。
+                    </p>
+                </div>
+
+                <!-- 六維基礎能力條 -->
+                <div>
+                    <div class="text-xs font-bold text-amber-400 border-b border-stone-800 pb-1 mb-1.5">初始六維能力值</div>
+                    <div id="previewStatsBars" class="space-y-1.5 text-[11px]">
+                        <!-- 動態生成 STR / AGI / SPI / HP / MP 條 -->
+                    </div>
+                </div>
+
+                <!-- 等級自動習得技能預覽 -->
+                <div>
+                    <div class="text-xs font-bold text-amber-400 border-b border-stone-800 pb-1 mb-1.5">等級自動習得技能</div>
+                    <div id="previewSkillsList" class="space-y-1 max-h-32 overflow-y-auto pr-1">
+                        <!-- 動態生成技能列 -->
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <!-- 角色名稱與進入遊戲按鈕列 -->
-        <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full max-w-xl">
-            <input id="playerNameInput" type="text" maxlength="12" value="奎爾薩拉斯之光" placeholder="輸入角色名稱"
-                class="w-full px-4 py-2.5 bg-stone-950 border border-amber-700/80 rounded text-amber-100 text-center focus:outline-none focus:border-amber-400">
-            <button id="btnStartNewGame" type="button" onclick="startNewGame()" class="gothic-btn w-full sm:w-auto whitespace-nowrap px-7 py-2.5 rounded font-bold text-amber-200 tracking-wider border-amber-400">
-                ⚔️ 進入亞丁大陸
-            </button>
-            <button id="btnHardResetLogin" type="button" onclick="hardResetAllData()" class="gothic-btn w-full sm:w-auto whitespace-nowrap px-4 py-2.5 rounded text-xs text-stone-300 hover:text-rose-300" title="若無法登入可點此強制清除快取並開新局">
-                🔄 重置存檔
-            </button>
-        </div>
+        <!-- 底部操作列：存檔繼承提示 + 角色取名輸入框 + 進入遊戲大按鈕 -->
+        <div class="relative z-20 px-3 sm:px-5 py-3 bg-black/95 border-t border-amber-700/70">
+            <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2.5">
+                <!-- 若該伺服器已有存檔，顯示快速繼承按鈕 -->
+                <div id="lobbyExistingSaveBox" class="hidden w-full md:w-auto flex items-center justify-between gap-2 px-3 py-1.5 rounded bg-emerald-950/50 border border-emerald-500/70">
+                    <div class="text-xs">
+                        <span class="text-emerald-300 font-bold">已有角色：</span>
+                        <span id="lobbySavedCharText" class="text-white">Lv.1 聖騎士</span>
+                    </div>
+                    <button id="btnLobbyContinue" type="button" class="gothic-btn px-3 py-1 rounded text-xs font-bold text-emerald-200 border-emerald-400">
+                        ▶ 繼續冒險
+                    </button>
+                </div>
 
-        <!-- 系統自檢與狀態指示器 -->
-        <div id="loginStatusIndicator" class="mt-3 text-[11px] text-stone-400 text-center">
-            系統初始化中...
+                <!-- 角色命名與進入遊戲按鈕 -->
+                <div class="flex flex-col sm:flex-row items-center gap-2 w-full md:flex-1 justify-end">
+                    <div class="flex items-center w-full sm:w-72 bg-stone-950 border border-amber-600/80 rounded overflow-hidden">
+                        <input id="playerNameInput" type="text" maxlength="12" value="奎爾薩拉斯之光" placeholder="請輸入角色名稱"
+                               class="w-full px-3 py-2 bg-transparent text-amber-100 text-sm text-center focus:outline-none">
+                        <button id="btnRandomName" type="button" class="px-3 py-2 bg-stone-900 hover:bg-stone-800 text-amber-400 border-l border-stone-800 text-sm" title="隨機產生血盟角色名稱">
+                            🎲
+                        </button>
+                    </div>
+
+                    <button id="btnEnterGame" type="button" class="lw-start-btn w-full sm:w-auto px-8 py-2.5 rounded font-bold text-sm sm:text-base tracking-widest flex items-center justify-center gap-2">
+                        <span>⚔️</span>
+                        <span>進入遊戲 (GAME START)</span>
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -238,7 +393,6 @@
 
             <!-- 左上角：經典天堂W 角色狀態面板 (頭像、等級、HP、MP、聖光護盾、葉子祝福) -->
             <div class="pointer-events-auto gothic-panel rounded-md p-2 md:p-2.5 flex items-center gap-2.5 w-[250px] sm:w-[295px]">
-                <!-- 職業/變身頭像框 -->
                 <div class="relative shrink-0">
                     <div id="hudAvatarBox" class="w-12 h-12 md:w-14 md:h-14 rounded bg-stone-950 border-2 border-amber-500 flex items-center justify-center text-2xl md:text-3xl shadow-inner">
                         ⚜️
@@ -248,7 +402,6 @@
                     </span>
                 </div>
 
-                <!-- 狀態條群組 -->
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center justify-between gap-1 mb-1">
                         <div class="flex items-center gap-1 truncate">
@@ -297,7 +450,6 @@
 
             <!-- 右上角：貨幣列 + 迷你雷達地圖 + 核心功能選單 -->
             <div class="pointer-events-auto flex flex-col items-end gap-1.5">
-                <!-- 貨幣與返回選角 -->
                 <div class="flex items-center gap-1.5">
                     <div class="gothic-panel px-2.5 py-1 rounded flex items-center gap-1.5 text-xs">
                         <span class="text-amber-400">🪙</span>
@@ -307,8 +459,8 @@
                         <span class="text-sky-400">💎</span>
                         <span id="hudDiamondText" class="font-bold text-sky-100">0</span>
                     </div>
-                    <button type="button" onclick="returnToCharSelect()" class="gothic-panel px-2 py-1 rounded text-[11px] text-stone-300 hover:text-amber-300" title="返回選角與登入畫面">
-                        🚪 選角
+                    <button type="button" onclick="returnToLobby()" class="gothic-panel px-2 py-1 rounded text-[11px] text-stone-300 hover:text-amber-300" title="返回角色大廳">
+                        🚪 大廳
                     </button>
                 </div>
 
@@ -367,7 +519,7 @@
         <div class="pointer-events-auto flex flex-col gap-1.5">
             <div class="flex items-center justify-center gap-1.5 md:gap-2 flex-wrap">
 
-                <!-- 紅水 (自動喝水設定) -->
+                <!-- 紅水 -->
                 <div onclick="useRedPotion()" oncontextmenu="toggleAutoPotion(event)" id="slotRedPot"
                      class="quick-slot auto-use w-11 h-11 md:w-12 md:h-12 rounded flex flex-col items-center justify-center cursor-pointer shrink-0"
                      title="點擊喝治癒藥水 (HP<65%自動使用)">
@@ -375,7 +527,7 @@
                     <span id="redPotCount" class="text-[10px] font-bold text-white leading-none">50</span>
                 </div>
 
-                <!-- 綠水 (攻速/移速加速藥水) -->
+                <!-- 綠水 -->
                 <div onclick="useGreenPotion()" id="slotGreenPot"
                      class="quick-slot w-11 h-11 md:w-12 md:h-12 rounded flex flex-col items-center justify-center cursor-pointer shrink-0"
                      title="自我加速藥水：提升攻速與移動速度">
@@ -386,9 +538,7 @@
                 <div class="w-[1px] h-8 bg-stone-700/80 shrink-0"></div>
 
                 <!-- 動態職業主動技能列 -->
-                <div id="dynamicSkillsContainer" class="flex items-center gap-1.5 md:gap-2">
-                    <!-- 由 JS 依職業動態生成技能格子 -->
-                </div>
+                <div id="dynamicSkillsContainer" class="flex items-center gap-1.5 md:gap-2"></div>
 
                 <!-- 瞬間移動卷軸 -->
                 <div onclick="randomTeleport()" class="quick-slot w-11 h-11 md:w-12 md:h-12 rounded flex flex-col items-center justify-center cursor-pointer shrink-0" title="瞬間移動 (瞬移尋找怪物)">
@@ -398,7 +548,7 @@
 
                 <div class="w-[1px] h-8 bg-stone-700/80 shrink-0"></div>
 
-                <!-- 靈魂核心：AUTO 自動狩獵按鈕 -->
+                <!-- AUTO 自動狩獵按鈕 -->
                 <button id="autoHuntBtn" type="button" onclick="toggleAutoHunt()"
                         class="gothic-btn w-14 h-12 md:w-16 md:h-12 rounded-lg flex flex-col items-center justify-center font-cinzel font-black tracking-wider shrink-0">
                     <span class="text-xs md:text-sm">AUTO</span>
@@ -406,7 +556,7 @@
                 </button>
             </div>
 
-            <!-- 經典天堂W 底部全寬經驗值條 -->
+            <!-- 底部全寬經驗值條 -->
             <div class="relative w-full h-3.5 bg-stone-950 border border-amber-800/80 rounded-sm bar-gloss">
                 <div id="hudExpBar" class="h-full bg-gradient-to-r from-amber-700 via-yellow-500 to-amber-300 transition-all duration-200" style="width: 0%;"></div>
                 <span id="hudExpText" class="absolute inset-0 text-[10px] font-bold text-white flex items-center justify-center drop-shadow">0.00%</span>
@@ -414,7 +564,7 @@
         </div>
     </div>
 
-    <!-- ================= 彈出視窗：背包、能力配點與職業切換 (Bag & Stats) ================= -->
+    <!-- ================= 彈出視窗：背包、能力配點與職業切換 ================= -->
     <div id="bagModal" class="fixed inset-0 z-30 bg-black/75 hidden items-center justify-center p-3">
         <div class="gothic-panel rounded-lg max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden">
             <div class="flex items-center justify-between px-4 py-3 border-b border-amber-800/60 bg-stone-950/80">
@@ -422,14 +572,13 @@
                 <button type="button" onclick="closeAllModals()" class="text-stone-400 hover:text-white text-xl leading-none">&times;</button>
             </div>
             <div class="p-4 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- 左側：能力配點 (STR/AGI/SPI) 與聖光護盾公式 -->
+                <!-- 左側：能力配點與聖光護盾公式 -->
                 <div class="space-y-3">
                     <div class="flex items-center justify-between border-b border-stone-800 pb-1">
                         <span class="text-xs text-amber-400 font-bold">潛力點數分配 (STR / AGI / SPI)</span>
                         <span class="text-xs font-bold text-yellow-300">剩餘點數：<span id="unspentPointsText">0</span></span>
                     </div>
 
-                    <!-- 配點控制區 -->
                     <div class="bg-black/60 border border-amber-800/40 rounded p-2.5 space-y-2 text-xs">
                         <div class="flex items-center justify-between">
                             <div>
@@ -484,9 +633,7 @@
                     </div>
 
                     <div class="text-xs text-amber-400 font-bold border-b border-stone-800 pb-1">詳細戰鬥屬性</div>
-                    <div class="bg-black/50 border border-stone-800 rounded p-2.5 text-xs space-y-1" id="playerStatsDetail">
-                        <!-- 動態填充 -->
-                    </div>
+                    <div class="bg-black/50 border border-stone-800 rounded p-2.5 text-xs space-y-1" id="playerStatsDetail"></div>
                 </div>
 
                 <!-- 右側：裝備、職業切換與背包道具 -->
@@ -506,14 +653,10 @@
                     </div>
 
                     <div class="text-xs text-amber-400 font-bold border-b border-stone-800 pb-1">血脈職業切換 (無損保留等級與強化)</div>
-                    <div class="grid grid-cols-5 gap-1" id="quickClassSwitchBar">
-                        <!-- 動態生成五大職業快速切換按鈕 -->
-                    </div>
+                    <div class="grid grid-cols-5 gap-1" id="quickClassSwitchBar"></div>
 
                     <div class="text-xs text-amber-400 font-bold border-b border-stone-800 pb-1">持有卷軸與消耗品</div>
-                    <div id="inventoryGrid" class="grid grid-cols-4 gap-1.5">
-                        <!-- 動態生成 -->
-                    </div>
+                    <div id="inventoryGrid" class="grid grid-cols-4 gap-1.5"></div>
 
                     <div class="pt-1 flex gap-2">
                         <button type="button" onclick="saveGame(true)" class="gothic-btn flex-1 py-1.5 rounded text-xs">手動存檔</button>
@@ -524,7 +667,7 @@
         </div>
     </div>
 
-    <!-- ================= 彈出視窗：經典衝裝強化系統 (Enchant) ================= -->
+    <!-- ================= 彈出視窗：經典衝裝強化系統 ================= -->
     <div id="enchantModal" class="fixed inset-0 z-30 bg-black/75 hidden items-center justify-center p-3">
         <div class="gothic-panel rounded-lg max-w-lg w-full overflow-hidden">
             <div class="flex items-center justify-between px-4 py-3 border-b border-amber-800/60 bg-stone-950/80">
@@ -536,7 +679,6 @@
                     ※ 武器與防具安定值皆為 <span class="text-emerald-400 font-bold">+6</span>（+6 以前 100% 成功）。超過 +6 強化失敗時，裝備將<span class="text-red-400 font-bold">化為結晶並歸零</span>！
                 </div>
 
-                <!-- 武器強化卡 -->
                 <div class="bg-stone-950/90 border border-amber-700/60 rounded-lg p-3 flex items-center justify-between gap-3">
                     <div>
                         <div class="flex items-center gap-2">
@@ -553,7 +695,6 @@
                     </button>
                 </div>
 
-                <!-- 防具強化卡 -->
                 <div class="bg-stone-950/90 border border-sky-700/60 rounded-lg p-3 flex items-center justify-between gap-3">
                     <div>
                         <div class="flex items-center gap-2">
@@ -577,7 +718,7 @@
         </div>
     </div>
 
-    <!-- ================= 彈出視窗：變身卡片系統 (Morph) ================= -->
+    <!-- ================= 彈出視窗：變身卡片系統 ================= -->
     <div id="morphModal" class="fixed inset-0 z-30 bg-black/75 hidden items-center justify-center p-3">
         <div class="gothic-panel rounded-lg max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
             <div class="flex items-center justify-between px-4 py-3 border-b border-amber-800/60 bg-stone-950/80">
@@ -591,14 +732,12 @@
                         抽卡 (5,000 天幣)
                     </button>
                 </div>
-                <div id="morphCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                    <!-- 動態生成 -->
-                </div>
+                <div id="morphCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
             </div>
         </div>
     </div>
 
-    <!-- ================= 彈出視窗：魔法娃娃系統 (Magic Doll) ================= -->
+    <!-- ================= 彈出視窗：魔法娃娃系統 ================= -->
     <div id="dollModal" class="fixed inset-0 z-30 bg-black/75 hidden items-center justify-center p-3">
         <div class="gothic-panel rounded-lg max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
             <div class="flex items-center justify-between px-4 py-3 border-b border-amber-800/60 bg-stone-950/80">
@@ -612,14 +751,12 @@
                         召喚 (5,000 天幣)
                     </button>
                 </div>
-                <div id="dollCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                    <!-- 動態生成 -->
-                </div>
+                <div id="dollCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
             </div>
         </div>
     </div>
 
-    <!-- ================= 彈出視窗：亞丁雜貨與捲軸商城 (Shop) ================= -->
+    <!-- ================= 彈出視窗：亞丁雜貨與捲軸商城 ================= -->
     <div id="shopModal" class="fixed inset-0 z-30 bg-black/75 hidden items-center justify-center p-3">
         <div class="gothic-panel rounded-lg max-w-lg w-full overflow-hidden">
             <div class="flex items-center justify-between px-4 py-3 border-b border-amber-800/60 bg-stone-950/80">
@@ -685,22 +822,71 @@
         </div>
     </div>
 
-    <!-- ================= 彈出視窗：亞丁大陸傳送陣 (Map Teleport) ================= -->
+    <!-- ================= 彈出視窗：亞丁大陸傳送陣 ================= -->
     <div id="mapModal" class="fixed inset-0 z-30 bg-black/75 hidden items-center justify-center p-3">
         <div class="gothic-panel rounded-lg max-w-lg w-full overflow-hidden">
             <div class="flex items-center justify-between px-4 py-3 border-b border-amber-800/60 bg-stone-950/80">
                 <h3 class="text-base md:text-lg font-bold text-amber-300">亞丁大陸傳送師</h3>
                 <button type="button" onclick="closeAllModals()" class="text-stone-400 hover:text-white text-xl leading-none">&times;</button>
             </div>
-            <div class="p-4 space-y-2.5" id="zoneListContainer">
-                <!-- 動態生成獵場列表 -->
-            </div>
+            <div class="p-4 space-y-2.5" id="zoneListContainer"></div>
         </div>
     </div>
 
     <!-- ================= 遊戲核心邏輯腳本 ================= -->
     <script>
-        // -------------------- 1. Web Audio 合成音效系統 (零外部依賴，離線可用) --------------------
+        // 全局防崩潰保護
+        window.onerror = function (msg, url, line) {
+            console.warn('捕獲非致命腳本訊息:', msg, 'Line:', line);
+            return false;
+        };
+
+        // -------------------- 1. 安全本地儲存包裝器 (SafeStorage - 彻底解決沙盒/無痕環境 SecurityError) --------------------
+        const SafeStorage = (() => {
+            const memoryFallback = {};
+            let isLocalStorageAvailable = false;
+
+            try {
+                const testKey = '__lw_storage_test__';
+                window.localStorage.setItem(testKey, '1');
+                window.localStorage.removeItem(testKey);
+                isLocalStorageAvailable = true;
+            } catch (e) {
+                isLocalStorageAvailable = false;
+            }
+
+            return {
+                isPersistent: isLocalStorageAvailable,
+                getItem(key) {
+                    if (isLocalStorageAvailable) {
+                        try {
+                            return window.localStorage.getItem(key);
+                        } catch (e) {
+                            return memoryFallback[key] || null;
+                        }
+                    }
+                    return memoryFallback[key] || null;
+                },
+                setItem(key, val) {
+                    memoryFallback[key] = val;
+                    if (isLocalStorageAvailable) {
+                        try {
+                            window.localStorage.setItem(key, val);
+                        } catch (e) {}
+                    }
+                },
+                removeItem(key) {
+                    delete memoryFallback[key];
+                    if (isLocalStorageAvailable) {
+                        try {
+                            window.localStorage.removeItem(key);
+                        } catch (e) {}
+                    }
+                }
+            };
+        })();
+
+        // -------------------- 2. Web Audio 合成音效系統 --------------------
         class DarkAudioEngine {
             constructor() {
                 this.ctx = null;
@@ -770,8 +956,46 @@
         }
         const sfx = new DarkAudioEngine();
 
-        // -------------------- 2. 遊戲靜態資料庫 --------------------
+        // -------------------- 3. 遊戲靜態資料庫 --------------------
+        const SERVERS = [
+            { id: 'aden_01', name: '亞丁 01', status: '推薦', statusColor: 'text-emerald-400', dotColor: 'bg-emerald-400' },
+            { id: 'dk_02', name: '死亡騎士 02', status: '擁擠', statusColor: 'text-amber-400', dotColor: 'bg-amber-400' },
+            { id: 'baphomet_03', name: '巴風特 03', status: '新開', statusColor: 'text-rose-400', dotColor: 'bg-rose-500' },
+            { id: 'ken_04', name: '反王肯恩 04', status: '順暢', statusColor: 'text-sky-400', dotColor: 'bg-sky-400' }
+        ];
+
+        const RANDOM_NAMES = [
+            '奎爾薩拉斯之光', '銀月城血騎士', '莉亞德倫之誓', '太陽之井守護',
+            '亞丁不敗戰神', '暗夜聖光裁決', '緋紅十字軍', '死亡騎士克星',
+            '血盟榮耀之劍', '黃金聖盾使者'
+        ];
+
         const CLASSES = {
+            paladin: {
+                id: 'paladin',
+                name: '聖騎士',
+                en: 'PALADIN',
+                icon: '⚜️',
+                weaponName: '奎爾薩拉斯聖光巨劍',
+                armorName: '血騎士緋紅板甲',
+                baseHp: 185,
+                baseMp: 95,
+                baseAtk: 18,
+                baseDef: 7,
+                baseMr: 10,
+                initStats: { str: 12, agi: 12, spi: 14 }, // 初始精神 = 14
+                range: 1.7,
+                color: '#f59e0b',
+                passiveTag: '✨ 職業特點：攻擊傷害 30% 自動轉化為聖光護盾 · 護盾上限=(初始精神+等級)×等級',
+                desc: '血精靈聖光守護者，兼具神聖裁決與強韌護盾。敏捷強化傷害、命中與物防；精神大幅提升聖光護盾上限與魔防。',
+                skills: [
+                    { name: '十字軍聖擊', icon: '✝️', reqLv: 1, mp: 10, cd: 3.0, mult: 1.6, type: 'holy', bonusShieldPct: 0.15, desc: '造成160%神聖傷害並額外回復護盾' },
+                    { name: '審判', icon: '⚡', reqLv: 5, mp: 16, cd: 5.0, mult: 2.2, type: 'holy', armorBreak: 5.0, desc: '天降聖光審判，造成220%遠程傷害並破甲' },
+                    { name: '奉獻', icon: '🔆', reqLv: 10, mp: 24, cd: 8.0, mult: 1.85, type: 'holy', aoe: true, consecrate: true, desc: '在腳下鋪開金色神聖符文陣灼燒周圍敵人' },
+                    { name: '復仇之怒', icon: '🪽', reqLv: 15, mp: 32, cd: 18.0, mult: 0, type: 'buff_wings', duration: 10.0, desc: '背後展開金色光翼！10秒內傷害+50%、暴擊與攻速暴增' },
+                    { name: '聖盾術', icon: '🛡️', reqLv: 20, mp: 40, cd: 30.0, mult: 0, type: 'buff_divine', duration: 5.0, desc: '5秒內免疫所有傷害並瞬間補滿100%聖光護盾' }
+                ]
+            },
             royal: {
                 id: 'royal',
                 name: '王族',
@@ -787,6 +1011,7 @@
                 initStats: { str: 13, agi: 10, spi: 11 },
                 range: 1.5,
                 color: '#facc15',
+                passiveTag: '👑 血盟君主：擁有王者光環與均衡的近戰神聖劍術',
                 desc: '亞丁血盟的領導者，攻守兼備並擁有強大的王者光環。',
                 skills: [
                     { name: '王者之劍', icon: '⚔️', reqLv: 1, mp: 12, cd: 3.5, mult: 2.1, type: 'holy', desc: '召喚金色聖劍重擊目標' },
@@ -808,6 +1033,7 @@
                 initStats: { str: 16, agi: 12, spi: 8 },
                 range: 1.5,
                 color: '#ef4444',
+                passiveTag: '⚔️ 近戰霸主：最高基礎體力與招牌衝擊之暈控制技',
                 desc: '擁有最高體力與近戰破壞力，招牌衝擊之暈令敵人聞風喪膽。',
                 skills: [
                     { name: '衝擊之暈', icon: '💥', reqLv: 1, mp: 10, cd: 3.0, mult: 2.2, type: 'slash', stun: 2.0, desc: '猛烈重擊並使敵人暈眩 2 秒' },
@@ -829,6 +1055,7 @@
                 initStats: { str: 10, agi: 16, spi: 12 },
                 range: 4.5,
                 color: '#34d399',
+                passiveTag: '🏹 遠程狙擊：超遠射程與高速連射三重矢壓制全場',
                 desc: '遠距離精準狙擊手，能施放高速連射的三重矢與自然治癒。',
                 skills: [
                     { name: '三重矢', icon: '🏹', reqLv: 1, mp: 12, cd: 2.8, mult: 2.3, type: 'arrow', desc: '瞬間射出三支疾風之箭' },
@@ -850,34 +1077,11 @@
                 initStats: { str: 8, agi: 9, spi: 18 },
                 range: 4.2,
                 color: '#a855f7',
+                passiveTag: '🔥 元素毀滅：超高魔力上限與火風暴大範圍清場魔法',
                 desc: '操縱元素禁忌之力的毀滅者，烈炎術與火風暴可瞬間清場。',
                 skills: [
                     { name: '烈炎術', icon: '🔥', reqLv: 1, mp: 14, cd: 2.6, mult: 2.5, type: 'fire', desc: '召喚地獄火柱焚燒單體敵人' },
                     { name: '火風暴', icon: '☄️', reqLv: 5, mp: 28, cd: 6.5, mult: 3.4, type: 'fire', aoe: true, desc: '毀滅性的範圍火焰風暴' }
-                ]
-            },
-            paladin: {
-                id: 'paladin',
-                name: '聖騎士',
-                en: 'PALADIN',
-                icon: '⚜️',
-                weaponName: '奎爾薩拉斯聖光巨劍',
-                armorName: '血騎士緋紅板甲',
-                baseHp: 185,
-                baseMp: 95,
-                baseAtk: 18,
-                baseDef: 7,
-                baseMr: 10,
-                initStats: { str: 12, agi: 12, spi: 14 }, // 初始精神 = 14
-                range: 1.7,
-                color: '#f59e0b',
-                desc: '血精靈聖光坦克，攻擊傷害30%自動轉化為護盾，敏捷與精神提供全方位攻防加成。',
-                skills: [
-                    { name: '十字軍聖擊', icon: '✝️', reqLv: 1, mp: 10, cd: 3.0, mult: 1.6, type: 'holy', bonusShieldPct: 0.15, desc: '造成160%神聖傷害並額外回復護盾' },
-                    { name: '審判', icon: '⚡', reqLv: 5, mp: 16, cd: 5.0, mult: 2.2, type: 'holy', armorBreak: 5.0, desc: '天降聖光審判，造成220%遠程傷害並破甲' },
-                    { name: '奉獻', icon: '🔆', reqLv: 10, mp: 24, cd: 8.0, mult: 1.85, type: 'holy', aoe: true, consecrate: true, desc: '在腳下鋪開金色神聖符文陣灼燒周圍敵人' },
-                    { name: '復仇之怒', icon: '🪽', reqLv: 15, mp: 32, cd: 18.0, mult: 0, type: 'buff_wings', duration: 10.0, desc: '背後展開金色光翼！10秒內傷害+50%、暴擊與攻速暴增' },
-                    { name: '聖盾術', icon: '🛡️', reqLv: 20, mp: 40, cd: 30.0, mult: 0, type: 'buff_divine', duration: 5.0, desc: '5秒內免疫所有傷害並瞬間補滿100%聖光護盾' }
                 ]
             }
         };
@@ -941,17 +1145,21 @@
             }
         ];
 
-        // -------------------- 3. 存檔與狀態管理 (含舊版存檔自動遷移防護) --------------------
-        const SAVE_KEY = 'lineage_w_offline_save_v2';
-        const LEGACY_SAVE_KEYS = ['lineage_w_offline_save_v1', 'lineage_w_save'];
+        // -------------------- 4. 存檔與狀態管理 (使用 SafeStorage) --------------------
+        const SAVE_KEY = 'lineage_w_offline_save_v3';
+        const LEGACY_SAVE_KEYS = ['lineage_w_offline_save_v2', 'lineage_w_offline_save_v1', 'lineage_w_save'];
         let gameState = null;
+        let currentScreen = 'title'; // 'title' | 'lobby' | 'game'
+        let selectedServerId = 'aden_01';
+        let selectedClassId = 'paladin';
 
         function createDefaultState(classId, name) {
             const safeClassId = CLASSES[classId] ? classId : 'paladin';
             const cls = CLASSES[safeClassId];
             const initShield = safeClassId === 'paladin' ? (cls.initStats.spi + 1) * 1 : 0;
             return {
-                version: 2,
+                version: 3,
+                serverId: selectedServerId,
                 name: (name && String(name).trim()) ? String(name).trim().slice(0, 12) : '奎爾薩拉斯之光',
                 classId: safeClassId,
                 level: 1,
@@ -964,10 +1172,10 @@
                 shield: initShield,
                 maxShield: initShield,
                 allocatedStats: { str: 0, agi: 0, spi: 0 },
-                unspentPoints: 3, // 開局贈送 3 點潛力點數供體驗配點
+                unspentPoints: 3,
                 gold: 15000,
                 diamond: 500,
-                leaf: 100, // 殷海薩的祝福 (%)
+                leaf: 100,
                 zoneId: 'talking_island',
                 weaponEnchant: 0,
                 armorEnchant: 0,
@@ -984,22 +1192,19 @@
                 autoHunt: false,
                 autoPotion: true,
                 greenPotTimer: 0,
-                wingsTimer: 0,        // 復仇之怒(翅膀)剩餘秒數
-                divineShieldTimer: 0, // 聖盾術(無敵)剩餘秒數
+                wingsTimer: 0,
+                divineShieldTimer: 0,
                 lastSaveTime: Date.now()
             };
         }
 
-        /**
-         * 安全合併與遷移存檔結構，確保任何舊存檔或部分損壞的資料都100%不會造成登入崩潰
-         */
         function migrateAndSanitizeState(rawParsed) {
             if (!rawParsed || typeof rawParsed !== 'object') return null;
             const validClassId = CLASSES[rawParsed.classId] ? rawParsed.classId : 'paladin';
             const base = createDefaultState(validClassId, rawParsed.name);
 
             const merged = Object.assign({}, base, rawParsed);
-            merged.version = 2;
+            merged.version = 3;
             merged.classId = validClassId;
             merged.name = (merged.name && String(merged.name).trim()) ? String(merged.name).trim().slice(0, 12) : '奎爾薩拉斯之光';
             merged.level = Math.max(1, Number(merged.level) || 1);
@@ -1011,7 +1216,6 @@
             merged.weaponEnchant = Math.max(0, Number(merged.weaponEnchant) || 0);
             merged.armorEnchant = Math.max(0, Number(merged.armorEnchant) || 0);
 
-            // 遷移配點欄位
             const rawAlloc = rawParsed.allocatedStats || rawParsed.stats || {};
             merged.allocatedStats = {
                 str: Math.max(0, Number(rawAlloc.str) || 0),
@@ -1022,10 +1226,7 @@
                 ? Math.max(0, rawParsed.unspentPoints)
                 : Math.max(0, (merged.level - 1) * 3);
 
-            // 遷移背包道具
             merged.items = Object.assign({}, base.items, (rawParsed.items && typeof rawParsed.items === 'object') ? rawParsed.items : {});
-
-            // 遷移變身與娃娃陣列
             merged.unlockedMorphs = Array.isArray(rawParsed.unlockedMorphs) && rawParsed.unlockedMorphs.length > 0
                 ? rawParsed.unlockedMorphs : ['none', 'skeleton'];
             merged.unlockedDolls = Array.isArray(rawParsed.unlockedDolls) && rawParsed.unlockedDolls.length > 0
@@ -1047,38 +1248,37 @@
 
         function saveGame(showMsg = false) {
             if (!gameState) return;
-            try {
-                gameState.lastSaveTime = Date.now();
-                localStorage.setItem(SAVE_KEY, JSON.stringify(gameState));
-                if (showMsg) {
-                    showBanner('💾 遊戲進度已儲存至本地離線存檔！');
-                    addLog('系統存檔完成。', 'text-emerald-400');
-                }
-            } catch (e) {
-                console.warn('無法寫入 localStorage (可能處於無痕或限制環境)，遊戲仍可正常記憶體遊玩:', e);
+            gameState.lastSaveTime = Date.now();
+            SafeStorage.setItem(SAVE_KEY, JSON.stringify(gameState));
+            if (showMsg) {
+                showBanner('💾 遊戲進度已儲存至本地離線存檔！');
+                addLog('系統存檔完成。', 'text-emerald-400');
             }
         }
 
         function loadGameFromStorage() {
-            try {
-                let raw = localStorage.getItem(SAVE_KEY);
-                // 若無 v2 存檔，嘗試自動讀取並升級 v1 舊版存檔
-                if (!raw) {
-                    for (const oldKey of LEGACY_SAVE_KEYS) {
-                        const legacyRaw = localStorage.getItem(oldKey);
-                        if (legacyRaw) {
-                            raw = legacyRaw;
-                            break;
-                        }
+            let raw = SafeStorage.getItem(SAVE_KEY);
+            if (!raw) {
+                for (const oldKey of LEGACY_SAVE_KEYS) {
+                    const legacyRaw = SafeStorage.getItem(oldKey);
+                    if (legacyRaw) {
+                        raw = legacyRaw;
+                        break;
                     }
                 }
-                if (!raw) return null;
+            }
+            if (!raw) return null;
+            try {
                 const parsed = JSON.parse(raw);
                 return migrateAndSanitizeState(parsed);
             } catch (e) {
-                console.warn('讀取存檔異常，已自動忽略損壞存檔:', e);
                 return null;
             }
+        }
+
+        function clearAllStorageKeys() {
+            SafeStorage.removeItem(SAVE_KEY);
+            LEGACY_SAVE_KEYS.forEach(k => SafeStorage.removeItem(k));
         }
 
         let pendingOfflineRewards = null;
@@ -1121,7 +1321,7 @@
             updateAllHUD();
         }
 
-        // -------------------- 4. 能力值與戰鬥屬性計算 --------------------
+        // -------------------- 5. 能力值與戰鬥屬性計算 --------------------
         function getPlayerStats() {
             const cls = CLASSES[gameState.classId] || CLASSES.paladin;
             const morph = MORPH_CARDS.find(m => m.id === gameState.equippedMorph) || MORPH_CARDS[0];
@@ -1139,17 +1339,14 @@
 
             const isPaladin = gameState.classId === 'paladin';
 
-            // 力量提供基礎攻擊；聖騎士額外獲得「敏捷 -> 攻擊傷害、命中、物理防禦加成」
             const strAtkBonus = alloc.str * 2;
             const agiAtkBonus = isPaladin ? Math.floor(alloc.agi * 2.2) : Math.floor(alloc.agi * 0.5);
             const agiDefBonus = isPaladin ? Math.floor(alloc.agi * 0.8) : Math.floor(alloc.agi * 0.3);
             const hitRate = Math.min(100, 82 + Math.floor(gameState.level * 0.5) + (isPaladin ? alloc.agi * 2 : alloc.agi));
 
-            // 精神提供魔防；聖騎士精神額外強化護盾與魔防
             const spiMrBonus = isPaladin ? alloc.spi * 2.5 : alloc.spi * 1.5;
             const totalMr = Math.floor(cls.baseMr + (gameState.level - 1) * 0.6 + gameState.armorEnchant * 1.5 + spiMrBonus);
 
-            // 復仇之怒 (翅膀) 狀態加成
             const wingsActive = isPaladin && gameState.wingsTimer > 0;
             const wingsAtkMult = wingsActive ? 1.5 : 1.0;
 
@@ -1186,7 +1383,7 @@
             if (gameState.hp > gameState.maxHp) gameState.hp = gameState.maxHp;
             if (gameState.mp > gameState.maxMp) gameState.mp = gameState.maxMp;
 
-            // 聖騎士護盾上限計算公式：(初始精神 + 角色等級) * 角色等級 + 精神配點加成
+            // 聖騎士護盾上限公式：(初始精神 + 角色等級) * 角色等級 + 精神配點加成
             if (gameState.classId === 'paladin') {
                 const initSpi = cls.initStats.spi; // 14
                 const baseFormulaShield = (initSpi + gameState.level) * gameState.level;
@@ -1201,13 +1398,13 @@
             }
         }
 
-        // -------------------- 5. 2.5D 等距視角世界與實體管理 --------------------
+        // -------------------- 6. 2.5D 等距視角世界與實體管理 --------------------
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         const miniCanvas = document.getElementById('minimapCanvas');
         const miniCtx = miniCanvas.getContext('2d');
 
-        const WORLD_SIZE = 26; // 26x26 網格地圖
+        const WORLD_SIZE = 26;
         const TILE_W = 84;
         const TILE_H = 42;
 
@@ -1217,18 +1414,29 @@
             drops: [],
             floatingTexts: [],
             particles: [],
-            consecrations: [], // 聖騎士奉獻地面神聖法陣
+            consecrations: [],
             skillCooldowns: [0, 0, 0, 0, 0],
             shakeTime: 0,
             shakeIntensity: 0
         };
 
-        function resizeCanvas() {
-            if (!canvas) return;
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+        function resizeAllCanvases() {
+            if (canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            const titleBg = document.getElementById('titleBgCanvas');
+            if (titleBg) {
+                titleBg.width = window.innerWidth;
+                titleBg.height = window.innerHeight;
+            }
+            const previewCanvas = document.getElementById('lobbyPreviewCanvas');
+            if (previewCanvas && previewCanvas.parentElement) {
+                previewCanvas.width = previewCanvas.parentElement.clientWidth || 400;
+                previewCanvas.height = previewCanvas.parentElement.clientHeight || 320;
+            }
         }
-        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('resize', resizeAllCanvases);
 
         function isoToScreen(gx, gy) {
             const relX = gx - world.player.x;
@@ -1328,14 +1536,13 @@
             addLog(`世界王 ${boss.name} 現身了！擊殺必掉強化卷軸與高額天幣！`, 'text-red-400 font-bold');
         }
 
-        // -------------------- 6. 戰鬥、技能與藥水邏輯 --------------------
+        // -------------------- 7. 戰鬥、技能與藥水邏輯 --------------------
         function attackMonster(monster, damageMult = 1.0, skillName = null, isAoe = false) {
             if (!monster || monster.hp <= 0) return;
 
             const stats = getPlayerStats();
             const isCrit = Math.random() < stats.critRate;
             const variance = 0.88 + Math.random() * 0.24;
-            // 審判破甲效果：目標防禦降低時受到額外 20% 傷害
             const breakMult = (monster.armorBreakTimer && monster.armorBreakTimer > 0) ? 1.2 : 1.0;
             let dmg = Math.floor(stats.totalAtk * damageMult * variance * breakMult * (isCrit ? 1.75 : 1.0));
             dmg = Math.max(1, dmg);
@@ -1356,7 +1563,7 @@
                 addFloatingText(monster.x, monster.y - 0.2, `-${dmg}`, '#ffffff', 14);
             }
 
-            // 聖騎士核心職業特點：攻擊傷害 30% 自動轉化為聖光護盾值！
+            // 聖騎士職業特點：攻擊傷害 30% 自動轉化為聖光護盾值
             if (gameState.classId === 'paladin' && gameState.maxShield > 0) {
                 const shieldGain = Math.max(1, Math.floor(dmg * 0.30));
                 const prevShield = gameState.shield;
@@ -1392,7 +1599,6 @@
             gameState.gold += goldEarned;
             sfx.playCoin();
 
-            // 地面戰利品掉落演出
             world.drops.push({
                 x: monster.x,
                 y: monster.y,
@@ -1401,7 +1607,6 @@
                 life: 1.4
             });
 
-            // 強化卷軸掉落判定
             const scrollChance = monster.isBoss ? 1.0 : 0.08;
             if (Math.random() < scrollChance) {
                 const isWeapon = Math.random() < 0.52;
@@ -1433,13 +1638,13 @@
             while (gameState.exp >= gameState.maxExp) {
                 gameState.exp -= gameState.maxExp;
                 gameState.level++;
-                gameState.unspentPoints += 3; // 每次升級獲得 3 點潛力點數
+                gameState.unspentPoints += 3;
                 gameState.maxExp = Math.floor(gameState.maxExp * 1.32);
                 recalcMaxHpMp();
                 gameState.hp = gameState.maxHp;
                 gameState.mp = gameState.maxMp;
                 if (gameState.classId === 'paladin') {
-                    gameState.shield = gameState.maxShield; // 升級補滿護盾
+                    gameState.shield = gameState.maxShield;
                 }
                 sfx.playLevelUp();
                 addFloatingText(world.player.x, world.player.y - 0.8, `LEVEL UP! Lv.${gameState.level}`, '#fde047', 20);
@@ -1447,7 +1652,6 @@
                 addLog(`🎉 恭喜升級！等級達到 Lv.${gameState.level}，獲得 3 點潛力點數！`, 'text-yellow-300 font-bold');
                 showBanner(`🎉 角色升級！Lv.${gameState.level} (+3 潛力點)`);
 
-                // 檢查聖騎士自動習得新技能提示
                 const cls = CLASSES[gameState.classId] || CLASSES.paladin;
                 cls.skills.forEach(sk => {
                     if (sk.reqLv === gameState.level) {
@@ -1471,7 +1675,6 @@
             if (world.skillCooldowns[index] > 0) return false;
             if (gameState.mp < skill.mp) return false;
 
-            // 自身增益型技能：復仇之怒 (翅膀) 與 聖盾術 (無敵)
             if (skill.type === 'buff_wings') {
                 gameState.mp -= skill.mp;
                 world.skillCooldowns[index] = skill.cd;
@@ -1489,7 +1692,7 @@
                 gameState.mp -= skill.mp;
                 world.skillCooldowns[index] = skill.cd;
                 gameState.divineShieldTimer = skill.duration;
-                gameState.shield = gameState.maxShield; // 瞬間補滿 100% 聖光護盾
+                gameState.shield = gameState.maxShield;
                 sfx.playEnchantSuccess();
                 addParticles(world.player.x, world.player.y, '#fef08a', 30);
                 addFloatingText(world.player.x, world.player.y - 0.9, '🛡️ 聖盾術！無敵與滿盾！', '#fef08a', 18);
@@ -1498,7 +1701,6 @@
                 return true;
             }
 
-            // 奉獻：腳下展開神聖符文陣 (AOE)
             if (skill.consecrate) {
                 gameState.mp -= skill.mp;
                 world.skillCooldowns[index] = skill.cd;
@@ -1516,7 +1718,6 @@
                 return true;
             }
 
-            // 尋找目標
             let target = world.player.targetMonster;
             if (!target || target.hp <= 0) {
                 target = findNearestMonster();
@@ -1537,7 +1738,6 @@
                 if (skill.armorBreak) target.armorBreakTimer = skill.armorBreak;
                 attackMonster(target, skill.mult, skill.name, false);
 
-                // 十字軍聖擊額外回復 15% 最大護盾
                 if (skill.bonusShieldPct && gameState.classId === 'paladin' && gameState.maxShield > 0) {
                     const extra = Math.max(2, Math.floor(gameState.maxShield * skill.bonusShieldPct));
                     gameState.shield = Math.min(gameState.maxShield, gameState.shield + extra);
@@ -1627,9 +1827,9 @@
             addLog('使用了瞬間移動卷軸。', 'text-sky-300');
         }
 
-        // -------------------- 7. 衝裝強化與抽卡系統 --------------------
+        // -------------------- 8. 衝裝強化與抽卡系統 --------------------
         function getEnchantSuccessRate(currentLv) {
-            if (currentLv < 6) return 100; // +6 安定值內 100%
+            if (currentLv < 6) return 100;
             if (currentLv === 6) return 55;
             if (currentLv === 7) return 38;
             if (currentLv === 8) return 24;
@@ -1745,9 +1945,9 @@
             updateAllHUD();
         }
 
-        // -------------------- 8. 互動輸入處理 (滑鼠點擊與觸控) --------------------
+        // -------------------- 9. 互動輸入處理 --------------------
         function handleCanvasPointer(clientX, clientY) {
-            if (!gameState) return;
+            if (!gameState || currentScreen !== 'game') return;
             sfx.init();
             const rect = canvas.getBoundingClientRect();
             const sx = clientX - rect.left;
@@ -1789,15 +1989,134 @@
             }
         }, { passive: true });
 
-        // -------------------- 9. 遊戲主循環 (Update & Render) --------------------
+        // -------------------- 10. 遊戲主循環 (Update & Render) --------------------
         let lastFrameTime = performance.now();
         let autoSaveTimer = 0;
         let regenTimer = 0;
 
-        function update(dt) {
-            if (!gameState) return;
+        // 標題畫面火星粒子陣列
+        const titleEmbers = Array.from({ length: 48 }, () => ({
+            x: Math.random() * 1920,
+            y: Math.random() * 1080,
+            r: 1 + Math.random() * 2.5,
+            vy: -18 - Math.random() * 35,
+            vx: (Math.random() - 0.5) * 18,
+            alpha: 0.3 + Math.random() * 0.7
+        }));
 
-            // 技能冷卻倒數
+        function renderTitleBackground(dt) {
+            const tCanvas = document.getElementById('titleBgCanvas');
+            if (!tCanvas) return;
+            const tCtx = tCanvas.getContext('2d');
+            const w = tCanvas.width;
+            const h = tCanvas.height;
+
+            tCtx.clearRect(0, 0, w, h);
+
+            // 深邃暗紅與黑曜石漸層夜空
+            const skyGrad = tCtx.createRadialGradient(w * 0.5, h * 0.32, 20, w * 0.5, h * 0.45, Math.max(w, h) * 0.75);
+            skyGrad.addColorStop(0, '#3a1212');
+            skyGrad.addColorStop(0.45, '#170a0d');
+            skyGrad.addColorStop(1, '#050608');
+            tCtx.fillStyle = skyGrad;
+            tCtx.fillRect(0, 0, w, h);
+
+            // 血色滿月光暈
+            tCtx.save();
+            tCtx.beginPath();
+            tCtx.arc(w * 0.5, h * 0.32, Math.min(w, h) * 0.16, 0, Math.PI * 2);
+            tCtx.fillStyle = 'rgba(220, 38, 38, 0.14)';
+            tCtx.shadowColor = '#dc2626';
+            tCtx.shadowBlur = 60;
+            tCtx.fill();
+            tCtx.restore();
+
+            // 遠方哥德大教堂尖塔剪影
+            tCtx.fillStyle = '#090a0e';
+            const towers = [0.15, 0.25, 0.38, 0.5, 0.62, 0.75, 0.85];
+            towers.forEach((tx, idx) => {
+                const baseX = w * tx;
+                const towerH = (idx === 3 ? 210 : (idx % 2 === 0 ? 150 : 120));
+                const towerW = idx === 3 ? 46 : 30;
+                tCtx.fillRect(baseX - towerW / 2, h - towerH, towerW, towerH);
+                tCtx.beginPath();
+                tCtx.moveTo(baseX - towerW / 2 - 4, h - towerH);
+                tCtx.lineTo(baseX, h - towerH - 55);
+                tCtx.lineTo(baseX + towerW / 2 + 4, h - towerH);
+                tCtx.closePath();
+                tCtx.fill();
+            });
+
+            // 飄浮戰火餘燼粒子
+            for (const em of titleEmbers) {
+                em.x += em.vx * dt;
+                em.y += em.vy * dt;
+                if (em.y < -10) {
+                    em.y = h + 10;
+                    em.x = Math.random() * w;
+                }
+                tCtx.beginPath();
+                tCtx.arc(em.x, em.y, em.r, 0, Math.PI * 2);
+                tCtx.fillStyle = `rgba(251, 191, 36, ${em.alpha})`;
+                tCtx.fill();
+            }
+        }
+
+        function renderLobbyPreviewCanvas() {
+            const pCanvas = document.getElementById('lobbyPreviewCanvas');
+            if (!pCanvas) return;
+            const pCtx = pCanvas.getContext('2d');
+            const w = pCanvas.width;
+            const h = pCanvas.height;
+
+            pCtx.clearRect(0, 0, w, h);
+
+            // 舞台暗金光柱背景
+            const beam = pCtx.createRadialGradient(w / 2, h * 0.55, 10, w / 2, h * 0.55, Math.max(w, h) * 0.55);
+            beam.addColorStop(0, selectedClassId === 'paladin' ? 'rgba(245, 158, 11, 0.24)' : 'rgba(212, 175, 55, 0.16)');
+            beam.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            pCtx.fillStyle = beam;
+            pCtx.fillRect(0, 0, w, h);
+
+            const cx = w / 2;
+            const cy = h * 0.62;
+
+            // 腳下暗金魔法陣底座
+            pCtx.save();
+            pCtx.beginPath();
+            pCtx.ellipse(cx, cy + 28, 72, 24, 0, 0, Math.PI * 2);
+            pCtx.fillStyle = 'rgba(212, 175, 55, 0.15)';
+            pCtx.fill();
+            pCtx.strokeStyle = '#d4af37';
+            pCtx.lineWidth = 2;
+            pCtx.stroke();
+
+            pCtx.beginPath();
+            pCtx.ellipse(cx, cy + 28, 52, 16, 0, 0, Math.PI * 2);
+            pCtx.strokeStyle = 'rgba(253, 224, 71, 0.5)';
+            pCtx.lineWidth = 1;
+            pCtx.stroke();
+            pCtx.restore();
+
+            if (selectedClassId === 'paladin') {
+                // 放大 2.1 倍渲染血精靈聖騎士高精細模組
+                pCtx.save();
+                pCtx.translate(cx, cy + 12);
+                pCtx.scale(2.1, 2.1);
+                drawBloodElfPaladinOnContext(pCtx, 0, 0, true);
+                pCtx.restore();
+            } else {
+                const cls = CLASSES[selectedClassId] || CLASSES.royal;
+                const floatY = Math.sin(performance.now() / 300) * 5;
+                pCtx.font = '76px sans-serif';
+                pCtx.textAlign = 'center';
+                pCtx.fillText(cls.icon, cx, cy + 10 + floatY);
+            }
+        }
+
+        function update(dt) {
+            if (currentScreen !== 'game' || !gameState) return;
+
             const cls = CLASSES[gameState.classId] || CLASSES.paladin;
             const skillCount = cls.skills.length;
             for (let i = 0; i < skillCount; i++) {
@@ -1806,18 +2125,10 @@
                 }
             }
 
-            // 藥水與聖騎士增益狀態計時
-            if (gameState.greenPotTimer > 0) {
-                gameState.greenPotTimer = Math.max(0, gameState.greenPotTimer - dt);
-            }
-            if (gameState.wingsTimer > 0) {
-                gameState.wingsTimer = Math.max(0, gameState.wingsTimer - dt);
-            }
-            if (gameState.divineShieldTimer > 0) {
-                gameState.divineShieldTimer = Math.max(0, gameState.divineShieldTimer - dt);
-            }
+            if (gameState.greenPotTimer > 0) gameState.greenPotTimer = Math.max(0, gameState.greenPotTimer - dt);
+            if (gameState.wingsTimer > 0) gameState.wingsTimer = Math.max(0, gameState.wingsTimer - dt);
+            if (gameState.divineShieldTimer > 0) gameState.divineShieldTimer = Math.max(0, gameState.divineShieldTimer - dt);
 
-            // 聖騎士奉獻法陣持續灼燒更新
             for (let i = world.consecrations.length - 1; i >= 0; i--) {
                 const c = world.consecrations[i];
                 c.life -= dt;
@@ -1830,7 +2141,6 @@
                 if (c.life <= 0) world.consecrations.splice(i, 1);
             }
 
-            // 自然回血回魔 (每秒)
             regenTimer += dt;
             if (regenTimer >= 1.0) {
                 regenTimer = 0;
@@ -1839,7 +2149,6 @@
                 gameState.hp = Math.min(gameState.maxHp, gameState.hp + 2);
             }
 
-            // 自動喝紅水判定
             if (gameState.autoPotion && gameState.hp < gameState.maxHp * 0.65) {
                 useRedPotion(true);
             }
@@ -1850,7 +2159,6 @@
             if (p.atkCooldown > 0) p.atkCooldown -= dt;
             if (p.swingAnim > 0) p.swingAnim -= dt;
 
-            // AUTO 自動狩獵 AI
             if (gameState.autoHunt) {
                 if (!p.targetMonster || p.targetMonster.hp <= 0) {
                     p.targetMonster = findNearestMonster();
@@ -1860,7 +2168,6 @@
                     p.targetY = p.targetMonster.y;
 
                     if (gameState.classId === 'paladin') {
-                        // 聖騎士智慧施法：危急開聖盾術 -> 開復仇之怒翅膀 -> 奉獻 -> 審判 -> 十字軍聖擊
                         if (gameState.hp < gameState.maxHp * 0.35 && gameState.level >= 20 && world.skillCooldowns[4] <= 0 && gameState.mp >= 40) {
                             castSkill(4);
                         } else if (gameState.level >= 15 && world.skillCooldowns[3] <= 0 && gameState.mp >= 32) {
@@ -1884,7 +2191,6 @@
                 }
             }
 
-            // 玩家移動與攻擊判定
             if (p.targetMonster && p.targetMonster.hp > 0) {
                 const dist = Math.hypot(p.targetMonster.x - p.x, p.targetMonster.y - p.y);
                 if (dist <= stats.range) {
@@ -1902,7 +2208,6 @@
                 }
             }
 
-            // 怪物 AI 更新
             for (const m of world.monsters) {
                 if (m.hitFlash > 0) m.hitFlash -= dt;
                 if (m.armorBreakTimer > 0) m.armorBreakTimer -= dt;
@@ -1920,7 +2225,6 @@
                         m.y += Math.sin(angle) * 1.4 * dt;
                     } else if (m.atkCd <= 0) {
                         m.atkCd = 1.6;
-                        // 聖盾術無敵判定
                         if (gameState.divineShieldTimer > 0) {
                             addFloatingText(p.x, p.y - 0.4, '聖盾免疫！', '#fef08a', 13);
                             continue;
@@ -1930,7 +2234,6 @@
                         if (Math.random() < 0.08) {
                             addFloatingText(p.x, p.y - 0.3, 'MISS', '#9ca3af', 12);
                         } else {
-                            // 承傷優先消耗聖光護盾值，不足部分再扣除 HP
                             let remainDmg = rawDmg;
                             if (gameState.shield > 0) {
                                 const absorbed = Math.min(gameState.shield, remainDmg);
@@ -1950,7 +2253,6 @@
                 }
             }
 
-            // 飄浮文字與粒子更新
             for (let i = world.floatingTexts.length - 1; i >= 0; i--) {
                 const ft = world.floatingTexts[i];
                 ft.life -= dt;
@@ -2025,8 +2327,14 @@
             addLog('角色死亡，已在安全區復活。', 'text-red-400 font-bold');
         }
 
-        // -------------------- 10. 2.5D 暗黑哥德世界渲染 --------------------
+        // -------------------- 11. 2.5D 世界與血精靈聖騎士渲染 --------------------
         function render() {
+            if (currentScreen === 'title') return;
+            if (currentScreen === 'lobby') {
+                renderLobbyPreviewCanvas();
+                return;
+            }
+
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             if (!gameState) return;
 
@@ -2039,7 +2347,6 @@
                 ctx.translate(sx, sy);
             }
 
-            // 繪製 2.5D 等距網格地板
             for (let gx = 0; gx < WORLD_SIZE; gx++) {
                 for (let gy = 0; gy < WORLD_SIZE; gy++) {
                     const pos = isoToScreen(gx, gy);
@@ -2063,7 +2370,6 @@
                 }
             }
 
-            // 繪製聖騎士「奉獻」地面神聖符文陣
             for (const c of world.consecrations) {
                 const cPos = isoToScreen(c.x, c.y);
                 const pulse = 1 + Math.sin(performance.now() / 120) * 0.06;
@@ -2075,18 +2381,9 @@
                 ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
                 ctx.lineWidth = 2;
                 ctx.stroke();
-
-                ctx.beginPath();
-                ctx.moveTo(cPos.x - 65, cPos.y);
-                ctx.lineTo(cPos.x + 65, cPos.y);
-                ctx.moveTo(cPos.x, cPos.y - 32);
-                ctx.lineTo(cPos.x, cPos.y + 32);
-                ctx.strokeStyle = 'rgba(254, 240, 138, 0.55)';
-                ctx.stroke();
                 ctx.restore();
             }
 
-            // 繪製目標指示光圈
             if (!world.player.targetMonster) {
                 const dest = isoToScreen(world.player.targetX, world.player.targetY);
                 if (Math.hypot(world.player.targetX - world.player.x, world.player.targetY - world.player.y) > 0.2) {
@@ -2098,7 +2395,6 @@
                 }
             }
 
-            // 依 Y 軸深度排序怪物與玩家
             const renderables = [
                 { type: 'player', depth: world.player.x + world.player.y },
                 ...world.monsters.map(m => ({ type: 'monster', depth: m.x + m.y, data: m }))
@@ -2109,7 +2405,6 @@
                 else drawMonster(item.data);
             }
 
-            // 繪製掉落物
             for (const d of world.drops) {
                 const pos = isoToScreen(d.x, d.y);
                 ctx.font = '16px sans-serif';
@@ -2120,7 +2415,6 @@
                 ctx.fillText(d.label, pos.x, pos.y - 26);
             }
 
-            // 繪製粒子特效
             for (const pt of world.particles) {
                 const pos = isoToScreen(pt.x, pt.y);
                 ctx.fillStyle = pt.color;
@@ -2131,7 +2425,6 @@
                 ctx.globalAlpha = 1;
             }
 
-            // 繪製戰鬥飄浮傷害數字
             for (const ft of world.floatingTexts) {
                 const pos = isoToScreen(ft.x, ft.y);
                 ctx.font = `900 ${ft.size}px "Cinzel", "Noto Serif TC", sans-serif`;
@@ -2144,7 +2437,6 @@
 
             ctx.restore();
 
-            // 暗角哥德氛圍濾鏡
             const grad = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, canvas.width * 0.25, canvas.width / 2, canvas.height / 2, canvas.width * 0.72);
             grad.addColorStop(0, 'rgba(0,0,0,0)');
             grad.addColorStop(1, 'rgba(0,0,0,0.68)');
@@ -2158,7 +2450,6 @@
             const stats = getPlayerStats();
             const pos = isoToScreen(world.player.x, world.player.y);
 
-            // 腳底血盟光環
             ctx.beginPath();
             ctx.ellipse(pos.x, pos.y + 6, 20, 10, 0, 0, Math.PI * 2);
             ctx.fillStyle = 'rgba(212, 175, 55, 0.22)';
@@ -2167,7 +2458,6 @@
             ctx.lineWidth = 1.5;
             ctx.stroke();
 
-            // 魔法娃娃跟隨在身旁
             if (stats.doll.id !== 'none') {
                 const floatY = Math.sin(performance.now() / 260) * 4;
                 ctx.font = '18px sans-serif';
@@ -2178,7 +2468,7 @@
             const isMorphed = stats.morph.id !== 'none';
 
             if (!isMorphed && gameState.classId === 'paladin') {
-                drawBloodElfPaladin(pos.x, pos.y);
+                drawBloodElfPaladinOnContext(ctx, pos.x, pos.y, false);
             } else {
                 const bodyIcon = isMorphed ? stats.morph.icon : stats.cls.icon;
 
@@ -2195,7 +2485,6 @@
                 ctx.fillText(bodyIcon, pos.x, pos.y - 6);
             }
 
-            // 角色名稱與血盟稱號
             ctx.font = 'bold 11px "Noto Serif TC", sans-serif';
             ctx.textAlign = 'center';
             ctx.fillStyle = '#000';
@@ -2205,182 +2494,178 @@
         }
 
         /**
-         * 專屬繪製：魔獸世界血精靈 (Blood Elf) 聖騎士模組
+         * 共用血精靈聖騎士渲染器 (同時支援大廳預覽舞台與主遊戲畫布)
          */
-        function drawBloodElfPaladin(cx, cy) {
+        function drawBloodElfPaladinOnContext(targetCtx, cx, cy, isLobbyPreview = false) {
             const t = performance.now();
             const breathe = Math.sin(t / 280) * 1.5;
-            const facing = world.player.facing || 1;
+            const facing = isLobbyPreview ? 1 : (world.player.facing || 1);
+            const showWings = isLobbyPreview ? (Math.sin(t / 1200) > 0.2) : (gameState && gameState.wingsTimer > 0);
+            const showShield = isLobbyPreview ? true : (gameState && (gameState.shield > 0 || gameState.divineShieldTimer > 0));
+            const isDivine = !isLobbyPreview && gameState && gameState.divineShieldTimer > 0;
 
-            ctx.save();
-            ctx.translate(cx, cy - 12 + breathe);
+            targetCtx.save();
+            targetCtx.translate(cx, cy - 12 + breathe);
 
-            // 1. 復仇之怒 (Lv.15 技能) 背後展開神聖金色光翼
-            if (gameState.wingsTimer > 0) {
+            // 1. 復仇之怒金色光翼
+            if (showWings) {
                 const wingFlap = Math.sin(t / 130) * 5;
-                ctx.save();
-                ctx.shadowColor = '#facc15';
-                ctx.shadowBlur = 14;
-                ctx.fillStyle = 'rgba(253, 224, 71, 0.85)';
-                ctx.strokeStyle = '#fef08a';
-                ctx.lineWidth = 1.5;
+                targetCtx.save();
+                targetCtx.shadowColor = '#facc15';
+                targetCtx.shadowBlur = 14;
+                targetCtx.fillStyle = 'rgba(253, 224, 71, 0.85)';
+                targetCtx.strokeStyle = '#fef08a';
+                targetCtx.lineWidth = 1.5;
 
                 for (let i = 0; i < 3; i++) {
-                    ctx.beginPath();
-                    ctx.moveTo(-4, -14 + i * 3);
-                    ctx.quadraticCurveTo(-28 - i * 4, -36 - wingFlap + i * 5, -36 - i * 3, -16 + i * 6);
-                    ctx.quadraticCurveTo(-20, -14 + i * 4, -4, -10 + i * 3);
-                    ctx.fill();
-                    ctx.stroke();
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(-4, -14 + i * 3);
+                    targetCtx.quadraticCurveTo(-28 - i * 4, -36 - wingFlap + i * 5, -36 - i * 3, -16 + i * 6);
+                    targetCtx.quadraticCurveTo(-20, -14 + i * 4, -4, -10 + i * 3);
+                    targetCtx.fill();
+                    targetCtx.stroke();
                 }
                 for (let i = 0; i < 3; i++) {
-                    ctx.beginPath();
-                    ctx.moveTo(4, -14 + i * 3);
-                    ctx.quadraticCurveTo(28 + i * 4, -36 - wingFlap + i * 5, 36 + i * 3, -16 + i * 6);
-                    ctx.quadraticCurveTo(20, -14 + i * 4, 4, -10 + i * 3);
-                    ctx.fill();
-                    ctx.stroke();
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(4, -14 + i * 3);
+                    targetCtx.quadraticCurveTo(28 + i * 4, -36 - wingFlap + i * 5, 36 + i * 3, -16 + i * 6);
+                    targetCtx.quadraticCurveTo(20, -14 + i * 4, 4, -10 + i * 3);
+                    targetCtx.fill();
+                    targetCtx.stroke();
                 }
-                ctx.restore();
+                targetCtx.restore();
             }
 
             // 2. 奎爾薩拉斯緋紅金邊披風
-            ctx.beginPath();
-            ctx.moveTo(-7, -14);
-            ctx.lineTo(7, -14);
-            ctx.lineTo(11, 12);
-            ctx.lineTo(-11, 12);
-            ctx.closePath();
-            ctx.fillStyle = '#7f1d1d';
-            ctx.fill();
-            ctx.strokeStyle = '#eab308';
-            ctx.lineWidth = 1.2;
-            ctx.stroke();
+            targetCtx.beginPath();
+            targetCtx.moveTo(-7, -14);
+            targetCtx.lineTo(7, -14);
+            targetCtx.lineTo(11, 12);
+            targetCtx.lineTo(-11, 12);
+            targetCtx.closePath();
+            targetCtx.fillStyle = '#7f1d1d';
+            targetCtx.fill();
+            targetCtx.strokeStyle = '#eab308';
+            targetCtx.lineWidth = 1.2;
+            targetCtx.stroke();
 
-            // 3. 血騎士紅金板甲軀幹與金邊護肩
-            ctx.fillStyle = '#991b1b';
-            ctx.strokeStyle = '#facc15';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            if (ctx.roundRect) {
-                ctx.roundRect(-7, -15, 14, 18, 3);
+            // 3. 血騎士紅金板甲
+            targetCtx.fillStyle = '#991b1b';
+            targetCtx.strokeStyle = '#facc15';
+            targetCtx.lineWidth = 1.5;
+            targetCtx.beginPath();
+            if (targetCtx.roundRect) {
+                targetCtx.roundRect(-7, -15, 14, 18, 3);
             } else {
-                ctx.rect(-7, -15, 14, 18);
+                targetCtx.rect(-7, -15, 14, 18);
             }
-            ctx.fill();
-            ctx.stroke();
+            targetCtx.fill();
+            targetCtx.stroke();
 
-            // 胸甲中央聖光金紋
-            ctx.fillStyle = '#fde047';
-            ctx.beginPath();
-            ctx.moveTo(0, -12);
-            ctx.lineTo(3, -7);
-            ctx.lineTo(0, -2);
-            ctx.lineTo(-3, -7);
-            ctx.closePath();
-            ctx.fill();
+            targetCtx.fillStyle = '#fde047';
+            targetCtx.beginPath();
+            targetCtx.moveTo(0, -12);
+            targetCtx.lineTo(3, -7);
+            targetCtx.lineTo(0, -2);
+            targetCtx.lineTo(-3, -7);
+            targetCtx.closePath();
+            targetCtx.fill();
 
             // 華麗金色雙護肩
-            ctx.fillStyle = '#d97706';
-            ctx.beginPath();
-            ctx.ellipse(-9, -13, 5, 3.5, -0.3, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.ellipse(9, -13, 5, 3.5, 0.3, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
+            targetCtx.fillStyle = '#d97706';
+            targetCtx.beginPath();
+            targetCtx.ellipse(-9, -13, 5, 3.5, -0.3, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.stroke();
+            targetCtx.beginPath();
+            targetCtx.ellipse(9, -13, 5, 3.5, 0.3, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.stroke();
 
-            // 4. 血精靈修長雙腿板甲
-            ctx.fillStyle = '#450a0a';
-            ctx.fillRect(-5, 3, 4, 10);
-            ctx.fillRect(1, 3, 4, 10);
+            // 4. 雙腿板甲
+            targetCtx.fillStyle = '#450a0a';
+            targetCtx.fillRect(-5, 3, 4, 10);
+            targetCtx.fillRect(1, 3, 4, 10);
 
-            // 5. 血精靈頭部、標誌性長尖耳與飄逸金色長髮
-            ctx.fillStyle = '#fef08a';
-            ctx.beginPath();
-            ctx.moveTo(-6, -24);
-            ctx.quadraticCurveTo(-10, -14, -8, -4);
-            ctx.lineTo(8, -4);
-            ctx.quadraticCurveTo(10, -14, 6, -24);
-            ctx.closePath();
-            ctx.fill();
+            // 5. 血精靈金色長髮、臉龐與長尖耳
+            targetCtx.fillStyle = '#fef08a';
+            targetCtx.beginPath();
+            targetCtx.moveTo(-6, -24);
+            targetCtx.quadraticCurveTo(-10, -14, -8, -4);
+            targetCtx.lineTo(8, -4);
+            targetCtx.quadraticCurveTo(10, -14, 6, -24);
+            targetCtx.closePath();
+            targetCtx.fill();
 
-            // 精緻白皙臉龐
-            ctx.fillStyle = '#fde68a';
-            ctx.beginPath();
-            ctx.arc(0, -21, 5.5, 0, Math.PI * 2);
-            ctx.fill();
+            targetCtx.fillStyle = '#fde68a';
+            targetCtx.beginPath();
+            targetCtx.arc(0, -21, 5.5, 0, Math.PI * 2);
+            targetCtx.fill();
 
-            // 血精靈標誌性左右長尖耳
-            ctx.fillStyle = '#fcd34d';
-            ctx.beginPath();
-            ctx.moveTo(-5, -21);
-            ctx.lineTo(-13, -25);
-            ctx.lineTo(-5, -19);
-            ctx.fill();
-            ctx.beginPath();
-            ctx.moveTo(5, -21);
-            ctx.lineTo(13, -25);
-            ctx.lineTo(5, -19);
-            ctx.fill();
+            // 長尖耳
+            targetCtx.fillStyle = '#fcd34d';
+            targetCtx.beginPath();
+            targetCtx.moveTo(-5, -21);
+            targetCtx.lineTo(-13, -25);
+            targetCtx.lineTo(-5, -19);
+            targetCtx.fill();
+            targetCtx.beginPath();
+            targetCtx.moveTo(5, -21);
+            targetCtx.lineTo(13, -25);
+            targetCtx.lineTo(5, -19);
+            targetCtx.fill();
 
-            // 金色前瀏海與頭冠
-            ctx.fillStyle = '#facc15';
-            ctx.beginPath();
-            ctx.arc(0, -22.5, 5.8, Math.PI, Math.PI * 2);
-            ctx.fill();
+            // 頭冠與瀏海
+            targetCtx.fillStyle = '#facc15';
+            targetCtx.beginPath();
+            targetCtx.arc(0, -22.5, 5.8, Math.PI, Math.PI * 2);
+            targetCtx.fill();
 
-            // 血精靈發光翠綠/聖光雙眼
-            ctx.fillStyle = gameState.wingsTimer > 0 ? '#fef08a' : '#10b981';
-            ctx.shadowColor = gameState.wingsTimer > 0 ? '#facc15' : '#34d399';
-            ctx.shadowBlur = 5;
-            ctx.fillRect(-3, -21.5, 2, 1.5);
-            ctx.fillRect(1, -21.5, 2, 1.5);
-            ctx.shadowBlur = 0;
+            // 發光翠綠雙眼
+            targetCtx.fillStyle = showWings ? '#fef08a' : '#10b981';
+            targetCtx.shadowColor = showWings ? '#facc15' : '#34d399';
+            targetCtx.shadowBlur = 5;
+            targetCtx.fillRect(-3, -21.5, 2, 1.5);
+            targetCtx.fillRect(1, -21.5, 2, 1.5);
+            targetCtx.shadowBlur = 0;
 
-            // 6. 鑲嵌紅寶石的金色聖光雙手巨劍 (含揮砍動態)
-            ctx.save();
-            const swingAngle = world.player.swingAnim > 0 ? (0.9 - world.player.swingAnim * 5) : -0.35;
-            ctx.translate(8 * facing, -8);
-            ctx.rotate(swingAngle * facing);
+            // 6. 鑲嵌紅寶石的聖光巨劍
+            targetCtx.save();
+            const swingAngle = (!isLobbyPreview && world.player.swingAnim > 0) ? (0.9 - world.player.swingAnim * 5) : -0.35;
+            targetCtx.translate(8 * facing, -8);
+            targetCtx.rotate(swingAngle * facing);
 
-            ctx.fillStyle = '#fef08a';
-            ctx.strokeStyle = '#eab308';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(-2, 0);
-            ctx.lineTo(-2.5, -26);
-            ctx.lineTo(0, -31);
-            ctx.lineTo(2.5, -26);
-            ctx.lineTo(2, 0);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
+            targetCtx.fillStyle = '#fef08a';
+            targetCtx.strokeStyle = '#eab308';
+            targetCtx.lineWidth = 1;
+            targetCtx.beginPath();
+            targetCtx.moveTo(-2, 0);
+            targetCtx.lineTo(-2.5, -26);
+            targetCtx.lineTo(0, -31);
+            targetCtx.lineTo(2.5, -26);
+            targetCtx.lineTo(2, 0);
+            targetCtx.closePath();
+            targetCtx.fill();
+            targetCtx.stroke();
 
-            ctx.fillStyle = '#b45309';
-            ctx.fillRect(-6, -2, 12, 3);
-            ctx.fillStyle = '#ef4444';
-            ctx.beginPath();
-            ctx.arc(0, -0.5, 2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
+            targetCtx.fillStyle = '#b45309';
+            targetCtx.fillRect(-6, -2, 12, 3);
+            targetCtx.fillStyle = '#ef4444';
+            targetCtx.beginPath();
+            targetCtx.arc(0, -0.5, 2, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.restore();
 
-            // 7. 聖光護盾環繞球體特效
-            if (gameState.shield > 0 || gameState.divineShieldTimer > 0) {
-                const isDivine = gameState.divineShieldTimer > 0;
-                ctx.beginPath();
-                ctx.arc(0, -8, 22, 0, Math.PI * 2);
-                ctx.strokeStyle = isDivine ? 'rgba(254, 240, 138, 0.9)' : 'rgba(250, 204, 21, 0.45)';
-                ctx.lineWidth = isDivine ? 2.5 : 1.5;
-                ctx.stroke();
-                if (isDivine) {
-                    ctx.fillStyle = 'rgba(253, 224, 71, 0.16)';
-                    ctx.fill();
-                }
+            // 7. 聖光護盾環繞球體
+            if (showShield) {
+                targetCtx.beginPath();
+                targetCtx.arc(0, -8, 22, 0, Math.PI * 2);
+                targetCtx.strokeStyle = isDivine ? 'rgba(254, 240, 138, 0.9)' : 'rgba(250, 204, 21, 0.42)';
+                targetCtx.lineWidth = isDivine ? 2.5 : 1.3;
+                targetCtx.stroke();
             }
 
-            ctx.restore();
+            targetCtx.restore();
         }
 
         function drawMonster(m) {
@@ -2442,7 +2727,7 @@
             miniCtx.fill();
         }
 
-        // -------------------- 11. 視覺輔助效果 --------------------
+        // -------------------- 12. 視覺輔助效果 --------------------
         function addFloatingText(gx, gy, text, color = '#fff', size = 14) {
             world.floatingTexts.push({ x: gx, y: gy, text, color, size, offsetY: -18, life: 0.95 });
         }
@@ -2492,7 +2777,7 @@
             }
         }
 
-        // -------------------- 12. UI 面板更新與彈窗渲染 --------------------
+        // -------------------- 13. 遊戲內 HUD 與彈窗渲染 --------------------
         function renderDynamicSkillSlots() {
             if (!gameState) return;
             const container = document.getElementById('dynamicSkillsContainer');
@@ -2532,7 +2817,6 @@
             document.getElementById('hudMpBar').style.width = `${mpPct}%`;
             document.getElementById('hudMpText').textContent = `${Math.floor(gameState.mp)} / ${gameState.maxMp}`;
 
-            // 聖光護盾能量條更新 (聖騎士專屬)
             const shieldContainer = document.getElementById('hudShieldContainer');
             if (gameState.classId === 'paladin' && gameState.maxShield > 0) {
                 shieldContainer.classList.remove('hidden');
@@ -2543,7 +2827,6 @@
                 shieldContainer.classList.add('hidden');
             }
 
-            // 潛力點數未分配紅點提示
             const ptBadge = document.getElementById('statPointBadge');
             if (ptBadge) {
                 if (gameState.unspentPoints > 0) ptBadge.classList.remove('hidden');
@@ -2562,7 +2845,6 @@
             document.getElementById('redPotCount').textContent = gameState.items.redPot;
             document.getElementById('greenPotCount').textContent = gameState.items.greenPot;
 
-            // 技能快捷欄冷卻狀態
             stats.cls.skills.forEach((sk, idx) => {
                 const cdEl = document.getElementById(`skill${idx}Cd`);
                 if (!cdEl) return;
@@ -2831,60 +3113,163 @@
             showBanner(`🌀 已傳送至【${z.name}】！`);
         }
 
-        // -------------------- 13. 登入 / 創角 / 重置核心邏輯 --------------------
-        let selectedClassId = 'paladin';
-
-        function renderClassSelection() {
-            const container = document.getElementById('classCardsContainer');
-            if (!container) return;
-            container.innerHTML = Object.values(CLASSES).map(c => {
-                const active = selectedClassId === c.id;
+        // -------------------- 14. 正宗《天堂W》三階段畫面切換與登入控制 --------------------
+        function renderServerList() {
+            const grid = document.getElementById('serverListGrid');
+            if (!grid) return;
+            grid.innerHTML = SERVERS.map(srv => {
+                const active = selectedServerId === srv.id;
                 return `
-                    <div onclick="selectClass('${c.id}')"
-                         class="gothic-panel rounded-lg p-3 md:p-3.5 cursor-pointer transition-all ${active ? 'border-amber-400 ring-2 ring-amber-400/60 scale-[1.02] bg-amber-950/20' : 'opacity-80 hover:opacity-100'}">
-                        <div class="flex items-center justify-between mb-1.5">
-                            <span class="text-2xl md:text-3xl">${c.icon}</span>
-                            <span class="text-[10px] font-cinzel tracking-widest text-amber-400">${c.en}</span>
+                    <button type="button" onclick="selectServer('${srv.id}')"
+                            class="px-2.5 py-2 rounded border text-left transition-all cursor-pointer ${active ? 'bg-amber-950/70 border-amber-400 ring-1 ring-amber-400/50' : 'bg-stone-950/85 border-stone-800 hover:border-stone-600'}">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold ${active ? 'text-amber-200' : 'text-stone-300'}">${srv.name}</span>
+                            <span class="w-2 h-2 rounded-full ${srv.dotColor} ${active ? 'animate-ping' : ''}"></span>
                         </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-base md:text-lg font-bold text-amber-200">${c.name}</span>
-                            ${c.id === 'paladin' ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-600/90 text-white font-bold">NEW</span>' : ''}
-                        </div>
-                        <p class="text-[11px] text-stone-400 mt-1 line-clamp-2 min-h-[32px]">${c.desc}</p>
-                        <div class="mt-2 pt-2 border-t border-stone-800 text-[10px] space-y-1 text-stone-300">
-                            <div>武器：${c.weaponName}</div>
-                            <div class="truncate">技能：${c.skills.map(s => s.name).join('、')}</div>
-                        </div>
-                    </div>
+                        <div class="text-[10px] mt-0.5 ${srv.statusColor}">${srv.status}</div>
+                    </button>
                 `;
             }).join('');
         }
 
-        function selectClass(id) {
-            if (!CLASSES[id]) return;
+        function selectServer(srvId) {
             sfx.init();
             sfx.playCoin();
-            selectedClassId = id;
-            renderClassSelection();
+            selectedServerId = srvId;
+            renderServerList();
         }
 
-        /**
-         * 進入遊戲世界核心切換函式 (徹底確保隱藏登入視窗並顯示遊戲 HUD)
-         */
-        function enterGameWorld() {
-            const createModal = document.getElementById('charCreateModal');
-            const hud = document.getElementById('gameHud');
+        function switchScreen(target) {
+            currentScreen = target;
+            const titleEl = document.getElementById('lwTitleScreen');
+            const lobbyEl = document.getElementById('lwLobbyScreen');
+            const hudEl = document.getElementById('gameHud');
 
-            if (createModal) {
-                createModal.classList.add('hidden');
-                createModal.style.display = 'none';
-            }
-            if (hud) {
-                hud.classList.remove('hidden');
-                hud.style.display = 'flex';
-            }
+            titleEl.classList.add('hidden');
+            titleEl.style.display = 'none';
+            lobbyEl.classList.add('hidden');
+            lobbyEl.style.display = 'none';
+            hudEl.classList.add('hidden');
+            hudEl.style.display = 'none';
 
-            resizeCanvas();
+            if (target === 'title') {
+                titleEl.classList.remove('hidden');
+                titleEl.style.display = 'flex';
+                renderServerList();
+            } else if (target === 'lobby') {
+                lobbyEl.classList.remove('hidden');
+                lobbyEl.style.display = 'flex';
+                const srv = SERVERS.find(s => s.id === selectedServerId) || SERVERS[0];
+                document.getElementById('lobbyServerBadge').textContent = srv.name;
+                renderLobbyClassList();
+                updateLobbyPreviewPanel();
+                refreshLobbySaveBanner();
+                setTimeout(resizeAllCanvases, 30);
+            } else if (target === 'game') {
+                hudEl.classList.remove('hidden');
+                hudEl.style.display = 'flex';
+                resizeAllCanvases();
+            }
+        }
+
+        function goToLobbyScreen() {
+            sfx.init();
+            sfx.playEnchantSuccess();
+            switchScreen('lobby');
+        }
+
+        function renderLobbyClassList() {
+            const container = document.getElementById('lobbyClassList');
+            if (!container) return;
+            container.innerHTML = Object.values(CLASSES).map(c => {
+                const active = selectedClassId === c.id;
+                return `
+                    <button type="button" onclick="selectLobbyClass('${c.id}')"
+                            class="gothic-panel p-2.5 rounded-lg flex flex-col lg:flex-row items-center lg:justify-between gap-2 transition-all cursor-pointer text-left ${active ? 'border-amber-400 ring-2 ring-amber-400/60 bg-amber-950/35' : 'opacity-75 hover:opacity-100'}">
+                        <div class="flex flex-col lg:flex-row items-center gap-2">
+                            <span class="text-2xl sm:text-3xl">${c.icon}</span>
+                            <div class="text-center lg:text-left">
+                                <div class="text-xs sm:text-sm font-bold ${active ? 'text-amber-200' : 'text-stone-200'}">${c.name}</div>
+                                <div class="hidden lg:block text-[10px] font-cinzel text-amber-500">${c.en}</div>
+                            </div>
+                        </div>
+                        ${c.id === 'paladin' ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-600 text-white font-bold">推薦</span>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectLobbyClass(clsId) {
+            if (!CLASSES[clsId]) return;
+            sfx.init();
+            sfx.playCoin();
+            selectedClassId = clsId;
+            renderLobbyClassList();
+            updateLobbyPreviewPanel();
+        }
+
+        function updateLobbyPreviewPanel() {
+            const cls = CLASSES[selectedClassId] || CLASSES.paladin;
+            document.getElementById('previewClassEn').textContent = cls.en;
+            document.getElementById('previewClassName').textContent = cls.id === 'paladin' ? '血精靈 · 聖騎士' : cls.name;
+            document.getElementById('previewPassiveTag').textContent = cls.passiveTag;
+            document.getElementById('previewWeaponTag').textContent = `⚔️ ${cls.weaponName}`;
+            document.getElementById('previewClassDesc').textContent = cls.desc;
+
+            // 六維能力條
+            const statBars = [
+                { label: '力量 (STR)', val: cls.initStats.str, max: 20, color: 'bg-rose-500' },
+                { label: '敏捷 (AGI)', val: cls.initStats.agi, max: 20, color: 'bg-emerald-500' },
+                { label: '精神 (SPI)', val: cls.initStats.spi, max: 20, color: 'bg-amber-400' },
+                { label: '基礎生命 (HP)', val: cls.baseHp, max: 220, color: 'bg-red-600' },
+                { label: '基礎魔力 (MP)', val: cls.baseMp, max: 150, color: 'bg-sky-500' }
+            ];
+
+            document.getElementById('previewStatsBars').innerHTML = statBars.map(sb => {
+                const pct = Math.min(100, Math.round((sb.val / sb.max) * 100));
+                return `
+                    <div>
+                        <div class="flex justify-between text-[10px] mb-0.5">
+                            <span class="text-stone-300">${sb.label}</span>
+                            <span class="font-bold text-amber-200">${sb.val}</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-stone-950 rounded-full overflow-hidden border border-stone-800">
+                            <div class="h-full ${sb.color}" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 技能預覽
+            document.getElementById('previewSkillsList').innerHTML = cls.skills.map(sk => `
+                <div class="bg-black/60 border border-stone-800/90 rounded px-2 py-1.5 flex items-center gap-2">
+                    <span class="text-base">${sk.icon}</span>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-amber-200">${sk.name}</span>
+                            <span class="text-[9px] px-1.5 rounded bg-amber-950 text-amber-300 border border-amber-700/60">Lv.${sk.reqLv} 習得</span>
+                        </div>
+                        <div class="text-[10px] text-stone-400 truncate">${sk.desc}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function refreshLobbySaveBanner() {
+            const saved = loadGameFromStorage();
+            const box = document.getElementById('lobbyExistingSaveBox');
+            if (!box) return;
+            if (saved) {
+                const cls = CLASSES[saved.classId] || CLASSES.paladin;
+                document.getElementById('lobbySavedCharText').textContent = `Lv.${saved.level} ${cls.name} · ${saved.name}`;
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        function launchGameSession() {
+            switchScreen('game');
             recalcMaxHpMp();
             renderDynamicSkillSlots();
             spawnMonstersForZone(true);
@@ -2892,118 +3277,46 @@
             updateAllHUD();
 
             const clsName = (CLASSES[gameState.classId] || CLASSES.paladin).name;
-            addLog(`歡迎進入亞丁大陸，${clsName}【${gameState.name}】！`, 'text-amber-300 font-bold');
-            showBanner(`⚔️ 血盟誓約已成！${clsName}【${gameState.name}】踏入亞丁大陸！`);
+            const srvName = (SERVERS.find(s => s.id === gameState.serverId) || SERVERS[0]).name;
+            addLog(`已連線至【${srvName}】，歡迎 ${clsName}【${gameState.name}】！`, 'text-amber-300 font-bold');
+            showBanner(`⚔️ 【${srvName}】${clsName}【${gameState.name}】踏入亞丁大陸！`);
         }
 
-        /**
-         * 點擊【進入亞丁大陸】建立新角色並登入
-         */
-        function startNewGame() {
-            try {
-                sfx.init();
-                const nameInputEl = document.getElementById('playerNameInput');
-                const rawName = nameInputEl ? nameInputEl.value : '';
-                const nameInput = rawName.trim() || '奎爾薩拉斯之光';
+        function startNewGameFromLobby() {
+            sfx.init();
+            const nameInputEl = document.getElementById('playerNameInput');
+            const rawName = nameInputEl ? nameInputEl.value : '';
+            const cleanName = rawName.trim() || '奎爾薩拉斯之光';
 
-                gameState = createDefaultState(selectedClassId, nameInput);
-                world.skillCooldowns = [0, 0, 0, 0, 0];
-                world.player.x = 13;
-                world.player.y = 13;
-                world.player.targetX = 13;
-                world.player.targetY = 13;
-                world.player.targetMonster = null;
+            gameState = createDefaultState(selectedClassId, cleanName);
+            world.skillCooldowns = [0, 0, 0, 0, 0];
+            world.player.x = 13;
+            world.player.y = 13;
+            world.player.targetX = 13;
+            world.player.targetY = 13;
+            world.player.targetMonster = null;
 
-                saveGame(false);
-                enterGameWorld();
-            } catch (err) {
-                console.error('登入初始化錯誤:', err);
-                const statusEl = document.getElementById('loginStatusIndicator');
-                if (statusEl) {
-                    statusEl.textContent = '⚠️ 登入發生異常，請點擊右側「重置存檔」按鈕後再試：' + err.message;
-                    statusEl.className = 'mt-3 text-xs text-rose-400 font-bold text-center';
-                }
+            saveGame(false);
+            launchGameSession();
+        }
+
+        function continueSavedGameFromLobby() {
+            sfx.init();
+            const loaded = loadGameFromStorage();
+            if (!loaded) {
+                startNewGameFromLobby();
+                return;
             }
+            gameState = loaded;
+            gameState.serverId = selectedServerId;
+            launchGameSession();
+            checkOfflineProgress();
         }
 
-        /**
-         * 點擊【繼續冒險】讀取現有存檔進入遊戲
-         */
-        function continueSavedGame() {
-            try {
-                sfx.init();
-                const loaded = loadGameFromStorage();
-                if (!loaded) {
-                    startNewGame();
-                    return;
-                }
-                gameState = loaded;
-                enterGameWorld();
-                checkOfflineProgress();
-            } catch (err) {
-                console.error('讀取存檔登入錯誤:', err);
-                hardResetAllData();
-            }
-        }
-
-        /**
-         * 返回選角與登入畫面（方便切換角色或重新建立新角色）
-         */
-        function returnToCharSelect() {
+        function returnToLobby() {
             saveGame(false);
             closeAllModals();
-            const createModal = document.getElementById('charCreateModal');
-            const hud = document.getElementById('gameHud');
-            if (hud) {
-                hud.classList.add('hidden');
-                hud.style.display = 'none';
-            }
-            if (createModal) {
-                createModal.classList.remove('hidden');
-                createModal.style.display = 'flex';
-            }
-            refreshLoginScreenSaveBanner();
-            renderClassSelection();
-        }
-
-        function refreshLoginScreenSaveBanner() {
-            const saved = loadGameFromStorage();
-            const banner = document.getElementById('existingSaveBanner');
-            if (!banner) return;
-            if (saved) {
-                const cls = CLASSES[saved.classId] || CLASSES.paladin;
-                document.getElementById('savedCharIcon').textContent = cls.icon;
-                document.getElementById('savedCharSummary').textContent =
-                    `Lv.${saved.level} ${cls.name} · ${saved.name} · 天幣 ${saved.gold.toLocaleString()}`;
-                banner.classList.remove('hidden');
-            } else {
-                banner.classList.add('hidden');
-            }
-        }
-
-        function clearAllStorageKeys() {
-            try {
-                localStorage.removeItem(SAVE_KEY);
-                LEGACY_SAVE_KEYS.forEach(k => localStorage.removeItem(k));
-            } catch (e) {}
-        }
-
-        function wipeSaveAndStay() {
-            clearAllStorageKeys();
-            refreshLoginScreenSaveBanner();
-            const statusEl = document.getElementById('loginStatusIndicator');
-            if (statusEl) {
-                statusEl.textContent = '✅ 已清除舊版存檔，請選擇職業並點擊「進入亞丁大陸」。';
-                statusEl.className = 'mt-3 text-[11px] text-emerald-400 text-center';
-            }
-        }
-
-        function hardResetAllData() {
-            clearAllStorageKeys();
-            selectedClassId = 'paladin';
-            renderClassSelection();
-            refreshLoginScreenSaveBanner();
-            startNewGame();
+            switchScreen('lobby');
         }
 
         function resetSaveConfirm() {
@@ -3011,64 +3324,88 @@
             if (banner && banner.dataset.confirmReset === '1') {
                 clearAllStorageKeys();
                 banner.dataset.confirmReset = '0';
-                returnToCharSelect();
+                returnToLobby();
             } else if (banner) {
                 banner.dataset.confirmReset = '1';
-                showBanner('⚠️ 再次點擊「刪除存檔」將永久清空所有進度並返回選角！');
+                showBanner('⚠️ 再次點擊「刪除存檔」將永久清空所有進度並返回大廳！');
                 setTimeout(() => { if (banner) banner.dataset.confirmReset = '0'; }, 4000);
             }
         }
 
-        // -------------------- 14. 啟動與開機自我診斷 (Self-Check) --------------------
+        // -------------------- 15. 啟動與全事件綁定 --------------------
         function gameLoop(now) {
             const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
             lastFrameTime = now;
-            update(dt);
-            render();
+
+            if (currentScreen === 'title') {
+                renderTitleBackground(dt);
+            } else if (currentScreen === 'lobby') {
+                renderLobbyPreviewCanvas();
+            } else if (currentScreen === 'game') {
+                update(dt);
+                render();
+            }
+
             requestAnimationFrame(gameLoop);
         }
 
-        function runStartupSelfCheck() {
-            try {
-                // 驗證聖騎士護盾公式與職業資料完整性
-                const testState = createDefaultState('paladin', 'SelfCheck');
-                const paladinSpi = CLASSES.paladin.initStats.spi; // 14
-                const expectedLv1Shield = (paladinSpi + 1) * 1; // 15
-                if (testState.maxShield !== expectedLv1Shield) {
-                    throw new Error('聖騎士護盾公式計算異常');
-                }
-                const statusEl = document.getElementById('loginStatusIndicator');
-                if (statusEl) {
-                    statusEl.textContent = '✅ 系統就緒 · 血精靈聖騎士模組與離線存檔引擎正常運作';
-                    statusEl.className = 'mt-3 text-[11px] text-emerald-400/90 text-center';
-                }
-            } catch (e) {
-                console.error('Self-Check 失敗:', e);
-                clearAllStorageKeys();
+        function bindAllLoginEvents() {
+            // 第一階段標題畫面事件
+            const btnTouch = document.getElementById('btnTouchToStart');
+            if (btnTouch) btnTouch.addEventListener('click', goToLobbyScreen);
+
+            const titleArea = document.getElementById('titleCenterClickArea');
+            if (titleArea) titleArea.addEventListener('click', goToLobbyScreen);
+
+            const btnClear = document.getElementById('btnTitleClearCache');
+            if (btnClear) {
+                btnClear.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    clearAllStorageKeys();
+                    const tag = document.getElementById('storageModeTag');
+                    if (tag) tag.textContent = '快取已清除重置';
+                });
+            }
+
+            // 第二階段創角大廳事件
+            const btnBack = document.getElementById('btnBackToTitle');
+            if (btnBack) btnBack.addEventListener('click', () => switchScreen('title'));
+
+            const btnEnter = document.getElementById('btnEnterGame');
+            if (btnEnter) btnEnter.addEventListener('click', startNewGameFromLobby);
+
+            const btnContinue = document.getElementById('btnLobbyContinue');
+            if (btnContinue) btnContinue.addEventListener('click', continueSavedGameFromLobby);
+
+            const btnDice = document.getElementById('btnRandomName');
+            if (btnDice) {
+                btnDice.addEventListener('click', () => {
+                    sfx.init();
+                    sfx.playCoin();
+                    const picked = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
+                    const input = document.getElementById('playerNameInput');
+                    if (input) input.value = picked;
+                });
+            }
+
+            const nameInput = document.getElementById('playerNameInput');
+            if (nameInput) {
+                nameInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') startNewGameFromLobby();
+                });
             }
         }
 
         function bootstrapGame() {
-            resizeCanvas();
-            runStartupSelfCheck();
-            renderClassSelection();
-            refreshLoginScreenSaveBanner();
+            resizeAllCanvases();
+            bindAllLoginEvents();
 
-            // 支援在輸入框直接按 Enter 登入
-            const nameInput = document.getElementById('playerNameInput');
-            if (nameInput) {
-                nameInput.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter') startNewGame();
-                });
+            const tag = document.getElementById('storageModeTag');
+            if (tag) {
+                tag.textContent = SafeStorage.isPersistent ? '本地存檔就緒' : '記憶體安全模式 (沙盒相容)';
             }
 
-            // 預設顯示選角登入畫面，若有舊存檔可一鍵繼續或開啟新局
-            const createModal = document.getElementById('charCreateModal');
-            if (createModal) {
-                createModal.classList.remove('hidden');
-                createModal.style.display = 'flex';
-            }
-
+            switchScreen('title');
             lastFrameTime = performance.now();
             requestAnimationFrame(gameLoop);
         }
