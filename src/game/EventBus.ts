@@ -6,4 +6,5 @@ export const GameEvents = {
   PLAYER_STATE_UPDATED: 'player-state-updated',
   ALLOCATE_STAT: 'allocate-stat',
   CHANGE_JOB: 'change-job',
+  CAST_SKILL: 'cast-skill',
 } as const;
