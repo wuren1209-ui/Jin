@@ -1,0 +1,97 @@
+name: Sync ZIP Release and Clean Old Files
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to sync (e.g. v9.0.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  sync-and-clean:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install unzip and rsync
+        run: sudo apt-get update && sudo apt-get install -y unzip rsync jq
+
+      - name: Resolve release and download zip asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG:-${GITHUB_REF_NAME:-}}"
+          if [ -n "$TAG" ]; then
+            RELEASE_JSON=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}")
+          else
+            RELEASE_JSON=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest")
+          fi
+          ASSET_URL=$(echo "$RELEASE_JSON" | jq -r '.assets[] | select(.name | endswith(".zip")) | .browser_download_url' | head -n 1)
+          ASSET_NAME=$(echo "$RELEASE_JSON" | jq -r '.assets[] | select(.name | endswith(".zip")) | .name' | head -n 1)
+          test -n "$ASSET_URL"
+          curl -fsSL "$ASSET_URL" -o "/tmp/${ASSET_NAME}"
+          echo "ASSET_NAME=${ASSET_NAME}" >> "$GITHUB_ENV"
+
+      - name: Extract and normalize root folder
+        env:
+          ASSET_NAME: ${{ env.ASSET_NAME }}
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/extracted /tmp/normalized
+          mkdir -p /tmp/extracted /tmp/normalized
+          unzip -q "/tmp/${ASSET_NAME}" -d /tmp/extracted
+
+          TOP_COUNT=$(find /tmp/extracted -mindepth 1 -maxdepth 1 | wc -l)
+          TOP_DIR=$(find /tmp/extracted -mindepth 1 -maxdepth 1 -type d | head -n 1 || true)
+          if [ "$TOP_COUNT" -eq 1 ] && [ -n "$TOP_DIR" ] && [ ! -f /tmp/extracted/package.json ]; then
+            cp -a "$TOP_DIR"/. /tmp/normalized/
+          else
+            cp -a /tmp/extracted/. /tmp/normalized/
+          fi
+
+      - name: Sync managed paths and delete stale files
+        run: |
+          set -euo pipefail
+          MANAGED_DIRS=(src public scripts)
+          for d in "${MANAGED_DIRS[@]}"; do
+            if [ -d "/tmp/normalized/$d" ]; then
+              mkdir -p "$d"
+              rsync -a --delete "/tmp/normalized/$d/" "$d/"
+            else
+              rm -rf "$d"
+            fi
+          done
+
+          MANAGED_FILES=(package.json index.html tsconfig.json vite.config.ts)
+          for f in "${MANAGED_FILES[@]}"; do
+            if [ -f "/tmp/normalized/$f" ]; then
+              cp -f "/tmp/normalized/$f" "$f"
+            fi
+          done
+
+          # 自動刪除倉庫根目錄殘留的舊版 ZIP 壓縮包
+          git rm -f --ignore-unmatch 'RO-LEGACY-*.zip' '*.zip' || true
+
+      - name: Commit and push to main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(release): sync ${ASSET_NAME} and prune stale files"
+          git push origin main
