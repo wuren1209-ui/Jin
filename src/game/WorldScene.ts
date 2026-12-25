@@ -4,6 +4,7 @@ import { CombatEngine, CombatStats } from './CombatEngine';
 import { EventBus, GameEvents } from './EventBus';
 import { SaveManager } from '../storage/SaveManager';
 import { JOB_SKILLS } from './Skills';
+import { ITEM_DB, MONSTER_DROPS } from './Items';
 
 interface Monster {
   name: string;
@@ -13,6 +14,8 @@ interface Monster {
   maxHp: number;
   baseExp: number;
   jobExp: number;
+  zenyMin: number;
+  zenyMax: number;
   stats: CombatStats;
   container: Phaser.GameObjects.Container;
   hpBar: Phaser.GameObjects.Graphics;
@@ -61,6 +64,8 @@ export class WorldScene extends Phaser.Scene {
     jobExpMax: 80,
     statPoints: 12,
     skillPoints: 0,
+    zeny: 0,
+    inventory: {} as Record<string, number>,
     stats: {
       baseLevel: 1,
       str: 5,
@@ -93,6 +98,8 @@ export class WorldScene extends Phaser.Scene {
       this.player.jobExpMax = saved.jobExpMax;
       this.player.statPoints = saved.statPoints;
       this.player.skillPoints = saved.skillPoints;
+      this.player.zeny = saved.zeny ?? 0;
+      this.player.inventory = saved.inventory ?? {};
       this.player.stats = saved.stats;
     }
 
@@ -171,6 +178,44 @@ export class WorldScene extends Phaser.Scene {
     this.emitState();
   }
 
+  private rollDrops(m: Monster) {
+    const zenyGain = Phaser.Math.Between(m.zenyMin, m.zenyMax);
+    this.player.zeny += zenyGain;
+
+    const drops = MONSTER_DROPS[m.name] ?? [];
+    const gotNames: string[] = [];
+    let gotCard = false;
+
+    drops.forEach((d) => {
+      if (Math.random() <= d.chance) {
+        this.player.inventory[d.itemId] = (this.player.inventory[d.itemId] ?? 0) + 1;
+        const def = ITEM_DB[d.itemId];
+        if (def) {
+          gotNames.push(def.name);
+          if (def.type === 'card') gotCard = true;
+        }
+      }
+    });
+
+    const msg = gotNames.length > 0 ? `+${zenyGain}z | ${gotNames.join(', ')}` : `+${zenyGain}z`;
+    this.floatingText(m.container.x, m.container.y - 32, msg, gotCard ? '#fde047' : '#a7f3d0', gotCard);
+  }
+
+  private handleMonsterDeath(dead: Monster) {
+    dead.alive = false;
+    dead.container.setVisible(false);
+    if (this.targetMonster === dead) this.targetMonster = null;
+    this.rollDrops(dead);
+    this.gainExp(dead.baseExp, dead.jobExp);
+
+    this.time.delayedCall(4000, () => {
+      dead.hp = dead.maxHp;
+      dead.alive = true;
+      dead.container.setVisible(true);
+      this.drawHpBar(dead);
+    });
+  }
+
   private castActiveSkill() {
     const skill = JOB_SKILLS[this.player.jobId] ?? JOB_SKILLS.novice;
     const now = this.time.now;
@@ -181,7 +226,6 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
 
-    // 尋找目標（有鎖定就打鎖定怪，沒有就打最近的怪）
     let target = this.targetMonster && this.targetMonster.alive ? this.targetMonster : null;
     if (!target) {
       let minDist = 4.5;
@@ -203,7 +247,6 @@ export class WorldScene extends Phaser.Scene {
     this.sp -= skill.spCost;
     this.skillCooldownEnd = now + skill.cooldownMs;
 
-    // 施法特效光環
     const fx = this.add.circle(target.container.x, target.container.y - 12, 10, skill.color, 0.75).setDepth(5000);
     this.tweens.add({
       targets: fx,
@@ -223,18 +266,7 @@ export class WorldScene extends Phaser.Scene {
     this.floatingText(target.container.x, target.container.y - 10, `${skill.name} ${finalDmg}!`, '#facc15', true);
 
     if (target.hp <= 0) {
-      const dead = target;
-      dead.alive = false;
-      dead.container.setVisible(false);
-      if (this.targetMonster === dead) this.targetMonster = null;
-      this.gainExp(dead.baseExp, dead.jobExp);
-
-      this.time.delayedCall(4000, () => {
-        dead.hp = dead.maxHp;
-        dead.alive = true;
-        dead.container.setVisible(true);
-        this.drawHpBar(dead);
-      });
+      this.handleMonsterDeath(target);
     }
 
     this.refreshHud();
@@ -283,7 +315,7 @@ export class WorldScene extends Phaser.Scene {
     this.hudText.setText(
       `${this.player.name} | Base Lv.${this.player.baseLevel} (${this.player.baseExp}/${this.player.baseExpMax})\n` +
       `Job Lv.${this.player.jobLevel} (${this.player.jobExp}/${this.player.jobExpMax}) | SP: ${this.sp}/${this.maxSp}\n` +
-      `ASPD: ${aspd} | 能力點: ${this.player.statPoints}`
+      `Zeny: ${this.player.zeny} | ASPD: ${aspd}`
     );
   }
 
@@ -335,10 +367,10 @@ export class WorldScene extends Phaser.Scene {
 
   private spawnMonsters() {
     const spawns = [
-      { gx: 11, gy: 8, name: '綠波利', color: 0x4ade80, hp: 100, bExp: 45, jExp: 35 },
-      { gx: 5, gy: 10, name: '綠波利', color: 0x4ade80, hp: 100, bExp: 45, jExp: 35 },
-      { gx: 10, gy: 12, name: '藍波利', color: 0x38bdf8, hp: 150, bExp: 65, jExp: 50 },
-      { gx: 12, gy: 5, name: '紅波利', color: 0xf87171, hp: 180, bExp: 80, jExp: 65 },
+      { gx: 11, gy: 8, name: '綠波利', color: 0x4ade80, hp: 100, bExp: 45, jExp: 35, zMin: 15, zMax: 35 },
+      { gx: 5, gy: 10, name: '綠波利', color: 0x4ade80, hp: 100, bExp: 45, jExp: 35, zMin: 15, zMax: 35 },
+      { gx: 10, gy: 12, name: '藍波利', color: 0x38bdf8, hp: 150, bExp: 65, jExp: 50, zMin: 25, zMax: 55 },
+      { gx: 12, gy: 5, name: '紅波利', color: 0xf87171, hp: 180, bExp: 80, jExp: 65, zMin: 35, zMax: 75 },
     ];
 
     spawns.forEach((s) => {
@@ -362,6 +394,8 @@ export class WorldScene extends Phaser.Scene {
         maxHp: s.hp,
         baseExp: s.bExp,
         jobExp: s.jExp,
+        zenyMin: s.zMin,
+        zenyMax: s.zMax,
         stats: {
           baseLevel: 2, str: 3, agi: 3, vit: 2, int: 1, dex: 3, luk: 1,
           weaponAtk: 8, baseAspd: 140, def: 4, softDef: 1,
@@ -387,7 +421,7 @@ export class WorldScene extends Phaser.Scene {
 
   private floatingText(x: number, y: number, text: string, color: string, isCrit = false) {
     const t = this.add.text(x, y - 35, text, {
-      fontSize: isCrit ? '20px' : '15px',
+      fontSize: isCrit ? '18px' : '14px',
       fontStyle: isCrit ? 'bold' : 'normal',
       color,
       stroke: '#000000',
@@ -398,7 +432,7 @@ export class WorldScene extends Phaser.Scene {
       targets: t,
       y: y - 75,
       alpha: 0,
-      duration: 750,
+      duration: 900,
       ease: 'Cubic.easeOut',
       onComplete: () => t.destroy(),
     });
@@ -433,7 +467,6 @@ export class WorldScene extends Phaser.Scene {
   update(time: number, delta: number) {
     if (!this.playerContainer) return;
 
-    // 每 2 秒自動回復 SP
     this.spRegenTimer += delta;
     if (this.spRegenTimer >= 2000) {
       this.spRegenTimer = 0;
@@ -475,18 +508,7 @@ export class WorldScene extends Phaser.Scene {
             );
 
             if (this.targetMonster.hp <= 0) {
-              const dead = this.targetMonster;
-              dead.alive = false;
-              dead.container.setVisible(false);
-              this.targetMonster = null;
-              this.gainExp(dead.baseExp, dead.jobExp);
-
-              this.time.delayedCall(4000, () => {
-                dead.hp = dead.maxHp;
-                dead.alive = true;
-                dead.container.setVisible(true);
-                this.drawHpBar(dead);
-              });
+              this.handleMonsterDeath(this.targetMonster);
             }
           }
         }
