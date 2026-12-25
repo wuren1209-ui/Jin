@@ -190,7 +190,7 @@ export default function App() {
             <div style={{ fontSize: 12, color: '#fde047', marginBottom: 6 }}>一轉職業轉職</div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 4 }}>
               {FIRST_JOBS.map((j) => (
-                <button
+                <button 
                   key={j.id}
                   onClick={() => EventBus.emit(GameEvents.CHANGE_JOB, j.id)}
                   style={{
