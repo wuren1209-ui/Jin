@@ -1,0 +1,10 @@
+{
+  "name": "Ragnarok Legacy",
+  "short_name": "RO Legacy",
+  "description": "經典 RO 架構離線單機 MMORPG",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a"
+}
