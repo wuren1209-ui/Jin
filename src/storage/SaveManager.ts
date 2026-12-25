@@ -11,7 +11,7 @@ export interface SaveData {
   statPoints: number;
   skillPoints: number;
   zeny?: number;
-  refineLevel?: number;
+    refineLevel?: number;
   inventory?: Record<string, number>;
   stats: {
     baseLevel: number;
