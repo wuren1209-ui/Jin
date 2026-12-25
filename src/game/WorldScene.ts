@@ -65,6 +65,7 @@ export class WorldScene extends Phaser.Scene {
     statPoints: 12,
     skillPoints: 0,
     zeny: 0,
+    refineLevel: 0,
     inventory: {} as Record<string, number>,
     stats: {
       baseLevel: 1,
@@ -99,6 +100,7 @@ export class WorldScene extends Phaser.Scene {
       this.player.statPoints = saved.statPoints;
       this.player.skillPoints = saved.skillPoints;
       this.player.zeny = saved.zeny ?? 0;
+      this.player.refineLevel = saved.refineLevel ?? 0;
       this.player.inventory = saved.inventory ?? {};
       this.player.stats = saved.stats;
     }
@@ -137,7 +139,7 @@ export class WorldScene extends Phaser.Scene {
       this.player.jobId = jobId;
       this.player.name = cfg.name;
       this.player.stats.baseAspd = cfg.baseAspd;
-      this.player.stats.weaponAtk = cfg.weaponAtk;
+      this.player.stats.weaponAtk = cfg.weaponAtk + this.player.refineLevel * 6;
       this.playerBody.setFillStyle(cfg.color);
       this.playerLabel.setText(cfg.name);
       this.floatingText(this.playerContainer.x, this.playerContainer.y - 30, `轉職：${cfg.name}!`, '#38bdf8', true);
@@ -149,6 +151,11 @@ export class WorldScene extends Phaser.Scene {
     EventBus.off(GameEvents.CAST_SKILL);
     EventBus.on(GameEvents.CAST_SKILL, () => {
       this.castActiveSkill();
+    });
+
+    EventBus.off(GameEvents.REFINE_WEAPON);
+    EventBus.on(GameEvents.REFINE_WEAPON, () => {
+      this.handleRefineWeapon();
     });
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
@@ -176,6 +183,41 @@ export class WorldScene extends Phaser.Scene {
 
     this.cameras.main.startFollow(this.playerContainer, true, 0.1, 0.1);
     this.emitState();
+  }
+
+  private handleRefineWeapon() {
+    if (this.player.refineLevel >= 10) {
+      this.floatingText(this.playerContainer.x, this.playerContainer.y - 30, '已達最高 +10!', '#fde047', true);
+      return;
+    }
+
+    const cost = 50 + this.player.refineLevel * 40;
+    if (this.player.zeny < cost) {
+      this.floatingText(this.playerContainer.x, this.playerContainer.y - 30, `需要 ${cost} Zeny`, '#f87171');
+      return;
+    }
+
+    this.player.zeny -= cost;
+    const rate = this.player.refineLevel < 4 ? 1.0 : this.player.refineLevel < 7 ? 0.7 : 0.4;
+
+    if (Math.random() < rate) {
+      this.player.refineLevel += 1;
+      const cfg = JOB_CONFIG[this.player.jobId] ?? JOB_CONFIG.novice;
+      this.player.stats.weaponAtk = cfg.weaponAtk + this.player.refineLevel * 6;
+      this.floatingText(
+        this.playerContainer.x,
+        this.playerContainer.y - 35,
+        `精煉成功！+${this.player.refineLevel}`,
+        '#fde047',
+        true
+      );
+    } else {
+      this.floatingText(this.playerContainer.x, this.playerContainer.y - 35, '精煉失敗...', '#f87171', true);
+    }
+
+    this.refreshHud();
+    this.emitState();
+    this.autoSave();
   }
 
   private rollDrops(m: Monster) {
@@ -313,8 +355,8 @@ export class WorldScene extends Phaser.Scene {
   private refreshHud() {
     const { aspd } = CombatEngine.calcAspd(this.player.stats);
     this.hudText.setText(
-      `${this.player.name} | Base Lv.${this.player.baseLevel} (${this.player.baseExp}/${this.player.baseExpMax})\n` +
-      `Job Lv.${this.player.jobLevel} (${this.player.jobExp}/${this.player.jobExpMax}) | SP: ${this.sp}/${this.maxSp}\n` +
+      `${this.player.name} (+${this.player.refineLevel}) | Base Lv.${this.player.baseLevel}\n` +
+      `Job Lv.${this.player.jobLevel} | SP: ${this.sp}/${this.maxSp}\n` +
       `Zeny: ${this.player.zeny} | ASPD: ${aspd}`
     );
   }
