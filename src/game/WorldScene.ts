@@ -1,5 +1,20 @@
 import Phaser from 'phaser';
 import { gridToIso, isoToGrid, TILE_W, TILE_H } from './IsoMath';
+import { CombatEngine, CombatStats } from './CombatEngine';
+
+interface Monster {
+  name: string;
+  gx: number;
+  gy: number;
+  hp: number;
+  maxHp: number;
+  baseExp: number;
+  jobExp: number;
+  stats: CombatStats;
+  container: Phaser.GameObjects.Container;
+  hpBar: Phaser.GameObjects.Graphics;
+  alive: boolean;
+}
 
 export class WorldScene extends Phaser.Scene {
   private mapSize = 16;
@@ -7,8 +22,37 @@ export class WorldScene extends Phaser.Scene {
   private playerGy = 8;
   private targetGx = 8;
   private targetGy = 8;
+  private targetMonster: Monster | null = null;
+  private nextAttackTime = 0;
+
   private playerContainer!: Phaser.GameObjects.Container;
   private marker!: Phaser.GameObjects.Graphics;
+  private hudText!: Phaser.GameObjects.Text;
+  private monsters: Monster[] = [];
+
+  private player = {
+    baseLevel: 1,
+    baseExp: 0,
+    baseExpMax: 100,
+    jobLevel: 1,
+    jobExp: 0,
+    jobExpMax: 80,
+    statPoints: 12,
+    skillPoints: 0,
+    stats: {
+      baseLevel: 1,
+      str: 5,
+      agi: 5,
+      vit: 5,
+      int: 1,
+      dex: 5,
+      luk: 1,
+      weaponAtk: 24,
+      baseAspd: 152,
+      def: 5,
+      softDef: 3,
+    } as CombatStats,
+  };
 
   constructor() {
     super('WorldScene');
@@ -18,21 +62,52 @@ export class WorldScene extends Phaser.Scene {
     this.drawIsometricMap();
     this.createMoveMarker();
     this.createPlayer();
+    this.spawnMonsters();
+    this.createHud();
 
-    // 手機點擊 / 滑鼠點擊地圖移動
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
       const { gx, gy } = isoToGrid(worldPoint.x, worldPoint.y);
-      this.targetGx = Phaser.Math.Clamp(gx, 0, this.mapSize - 1);
-      this.targetGy = Phaser.Math.Clamp(gy, 0, this.mapSize - 1);
+      const clampedX = Phaser.Math.Clamp(gx, 0, this.mapSize - 1);
+      const clampedY = Phaser.Math.Clamp(gy, 0, this.mapSize - 1);
 
-      const targetIso = gridToIso(this.targetGx, this.targetGy);
-      this.marker.setPosition(targetIso.x, targetIso.y);
-      this.marker.setVisible(true);
+      const clicked = this.monsters.find(
+        (m) => m.alive && Phaser.Math.Distance.Between(m.gx, m.gy, clampedX, clampedY) < 1.2
+      );
+
+      if (clicked) {
+        this.targetMonster = clicked;
+        this.marker.setVisible(false);
+      } else {
+        this.targetMonster = null;
+        this.targetGx = clampedX;
+        this.targetGy = clampedY;
+        const iso = gridToIso(this.targetGx, this.targetGy);
+        this.marker.setPosition(iso.x, iso.y);
+        this.marker.setVisible(true);
+      }
     });
 
-    // 鏡頭平滑跟隨角色
     this.cameras.main.startFollow(this.playerContainer, true, 0.1, 0.1);
+  }
+
+  private createHud() {
+    this.hudText = this.add.text(12, 12, '', {
+      fontSize: '13px',
+      color: '#f8fafc',
+      backgroundColor: 'rgba(15, 23, 42, 0.8)',
+      padding: { x: 10, y: 6 },
+    }).setScrollFactor(0).setDepth(10000);
+    this.refreshHud();
+  }
+
+  private refreshHud() {
+    const { aspd } = CombatEngine.calcAspd(this.player.stats);
+    this.hudText.setText(
+      `初心者 | Base Lv.${this.player.baseLevel} (${this.player.baseExp}/${this.player.baseExpMax})\n` +
+      `Job Lv.${this.player.jobLevel} (${this.player.jobExp}/${this.player.jobExpMax}) | ASPD: ${aspd}\n` +
+      `能力點數: ${this.player.statPoints} | 技能點數: ${this.player.skillPoints}`
+    );
   }
 
   private drawIsometricMap() {
@@ -80,21 +155,170 @@ export class WorldScene extends Phaser.Scene {
     this.playerContainer = this.add.container(iso.x, iso.y, [shadow, body, label]);
   }
 
-  update(_time: number, delta: number) {
+  private spawnMonsters() {
+    const spawns = [
+      { gx: 11, gy: 8, name: '綠波利', color: 0x4ade80, hp: 100, bExp: 45, jExp: 35 },
+      { gx: 5, gy: 10, name: '綠波利', color: 0x4ade80, hp: 100, bExp: 45, jExp: 35 },
+      { gx: 10, gy: 12, name: '藍波利', color: 0x38bdf8, hp: 150, bExp: 65, jExp: 50 },
+      { gx: 12, gy: 5, name: '紅波利', color: 0xf87171, hp: 180, bExp: 80, jExp: 65 },
+    ];
+
+    spawns.forEach((s) => {
+      const iso = gridToIso(s.gx, s.gy);
+      const shadow = this.add.ellipse(0, 0, 24, 10, 0x000000, 0.3);
+      const body = this.add.circle(0, -12, 12, s.color).setStrokeStyle(2, 0x0f172a);
+      const hpBar = this.add.graphics();
+      const label = this.add.text(0, -34, s.name, {
+        fontSize: '11px',
+        color: '#fef08a',
+        stroke: '#000000',
+        strokeThickness: 2,
+      }).setOrigin(0.5);
+
+      const container = this.add.container(iso.x, iso.y, [shadow, body, hpBar, label]);
+      const mob: Monster = {
+        name: s.name,
+        gx: s.gx,
+        gy: s.gy,
+        hp: s.hp,
+        maxHp: s.hp,
+        baseExp: s.bExp,
+        jobExp: s.jExp,
+        stats: {
+          baseLevel: 2, str: 3, agi: 3, vit: 2, int: 1, dex: 3, luk: 1,
+          weaponAtk: 8, baseAspd: 140, def: 4, softDef: 1,
+        },
+        container,
+        hpBar,
+        alive: true,
+      };
+      this.drawHpBar(mob);
+      this.monsters.push(mob);
+    });
+  }
+
+  private drawHpBar(m: Monster) {
+    m.hpBar.clear();
+    if (!m.alive) return;
+    const ratio = Math.max(0, m.hp / m.maxHp);
+    m.hpBar.fillStyle(0x000000, 0.7);
+    m.hpBar.fillRect(-16, -26, 32, 4);
+    m.hpBar.fillStyle(0xef4444, 1);
+    m.hpBar.fillRect(-15, -25, 30 * ratio, 2);
+  }
+
+  private floatingText(x: number, y: number, text: string, color: string, isCrit = false) {
+    const t = this.add.text(x, y - 35, text, {
+      fontSize: isCrit ? '20px' : '15px',
+      fontStyle: isCrit ? 'bold' : 'normal',
+      color,
+      stroke: '#000000',
+      strokeThickness: 3,
+    }).setOrigin(0.5).setDepth(9999);
+
+    this.tweens.add({
+      targets: t,
+      y: y - 75,
+      alpha: 0,
+      duration: 750,
+      ease: 'Cubic.easeOut',
+      onComplete: () => t.destroy(),
+    });
+  }
+
+  private gainExp(base: number, job: number) {
+    this.player.baseExp += base;
+    this.player.jobExp += job;
+
+    if (this.player.baseExp >= this.player.baseExpMax) {
+      this.player.baseExp -= this.player.baseExpMax;
+      this.player.baseLevel += 1;
+      this.player.stats.baseLevel = this.player.baseLevel;
+      this.player.baseExpMax = Math.floor(this.player.baseExpMax * 1.35);
+      this.player.statPoints += 4;
+      this.floatingText(this.playerContainer.x, this.playerContainer.y - 20, 'BASE LEVEL UP!', '#fde047', true);
+    }
+
+    if (this.player.jobExp >= this.player.jobExpMax) {
+      this.player.jobExp -= this.player.jobExpMax;
+      this.player.jobLevel += 1;
+      this.player.jobExpMax = Math.floor(this.player.jobExpMax * 1.3);
+      this.player.skillPoints += 1;
+      this.floatingText(this.playerContainer.x, this.playerContainer.y - 40, 'JOB LEVEL UP!', '#38bdf8', true);
+    }
+
+    this.refreshHud();
+  }
+
+  update(time: number, delta: number) {
     const dt = delta / 1000;
     const speed = 3.8;
-    const dist = Phaser.Math.Distance.Between(this.playerGx, this.playerGy, this.targetGx, this.targetGy);
 
-    if (dist > 0.05) {
+    if (this.targetMonster && this.targetMonster.alive) {
+      const dist = Phaser.Math.Distance.Between(this.playerGx, this.playerGy, this.targetMonster.gx, this.targetMonster.gy);
+      if (dist > 1.3) {
+        this.targetGx = this.targetMonster.gx;
+        this.targetGy = this.targetMonster.gy;
+      } else {
+        this.targetGx = this.playerGx;
+        this.targetGy = this.playerGy;
+
+        if (time >= this.nextAttackTime) {
+          const { intervalMs } = CombatEngine.calcAspd(this.player.stats);
+          this.nextAttackTime = time + intervalMs;
+
+          const res = CombatEngine.resolvePhysicalAttack(this.player.stats, this.targetMonster.stats);
+          if (!res.isHit) {
+            this.floatingText(this.targetMonster.container.x, this.targetMonster.container.y, 'Miss', '#94a3b8');
+          } else {
+            this.targetMonster.hp -= res.damage;
+            this.drawHpBar(this.targetMonster);
+            this.floatingText(
+              this.targetMonster.container.x,
+              this.targetMonster.container.y,
+              res.isCrit ? `${res.damage}!` : `${res.damage}`,
+              res.isCrit ? '#facc15' : '#ffffff',
+              res.isCrit
+            );
+
+            if (this.targetMonster.hp <= 0) {
+              const dead = this.targetMonster;
+              dead.alive = false;
+              dead.container.setVisible(false);
+              this.targetMonster = null;
+              this.gainExp(dead.baseExp, dead.jobExp);
+
+              this.time.delayedCall(4000, () => {
+                dead.hp = dead.maxHp;
+                dead.alive = true;
+                dead.container.setVisible(true);
+                this.drawHpBar(dead);
+              });
+            }
+          }
+        }
+      }
+    }
+
+    const distToDest = Phaser.Math.Distance.Between(this.playerGx, this.playerGy, this.targetGx, this.targetGy);
+    if (distToDest > 0.05) {
       const angle = Math.atan2(this.targetGy - this.playerGy, this.targetGx - this.playerGx);
       this.playerGx += Math.cos(angle) * speed * dt;
       this.playerGy += Math.sin(angle) * speed * dt;
-    } else {
+    } else if (!this.targetMonster) {
       this.marker.setVisible(false);
     }
 
     const pIso = gridToIso(this.playerGx, this.playerGy);
     this.playerContainer.setPosition(pIso.x, pIso.y);
     this.playerContainer.setDepth(pIso.y);
+
+    this.monsters.forEach((m) => {
+      if (m.alive) {
+        const mIso = gridToIso(m.gx, m.gy);
+        m.container.setPosition(mIso.x, mIso.y);
+        m.container.setDepth(mIso.y);
+      }
+    });
   }
 }
