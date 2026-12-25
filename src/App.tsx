@@ -9,6 +9,9 @@ interface PlayerUIState {
   baseLevel: number;
   jobLevel: number;
   statPoints: number;
+  sp: number;
+  maxSp: number;
+  skill: { name: string; spCost: number };
   stats: { str: number; agi: number; vit: number; int: number; dex: number; luk: number };
   derived: { atk: number; hit: number; flee: number; crit: number; aspd: number };
 }
@@ -64,6 +67,7 @@ export default function App() {
     <div style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%', touchAction: 'none' }} />
 
+      {/* 右上角開關按鈕 */}
       <button
         onClick={() => setShowStatus((v) => !v)}
         style={{
@@ -84,6 +88,31 @@ export default function App() {
         {showStatus ? '關閉' : `狀態 / 配點${player && player.statPoints > 0 ? ` (${player.statPoints})` : ''}`}
       </button>
 
+      {/* 下方職業技能快捷按鈕 */}
+      {player && player.skill && (
+        <button
+          onClick={() => EventBus.emit(GameEvents.CAST_SKILL)}
+          style={{
+            position: 'fixed',
+            bottom: 24,
+            right: 20,
+            zIndex: 200,
+            padding: '12px 18px',
+            background: 'linear-gradient(135deg, #f59e0b, #dc2626)',
+            color: '#fff',
+            border: '2px solid #fef08a',
+            borderRadius: 999,
+            fontSize: 14,
+            fontWeight: 'bold',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.45)',
+            cursor: 'pointer',
+          }}
+        >
+          {player.skill.name} (SP {player.skill.spCost})
+        </button>
+      )}
+
+      {/* 狀態與轉職視窗 */}
       {showStatus && player && (
         <div
           style={{
