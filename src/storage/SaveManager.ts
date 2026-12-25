@@ -10,6 +10,8 @@ export interface SaveData {
   jobExpMax: number;
   statPoints: number;
   skillPoints: number;
+  zeny?: number;
+  inventory?: Record<string, number>;
   stats: {
     baseLevel: number;
     str: number;
