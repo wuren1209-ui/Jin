@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { gridToIso, isoToGrid, TILE_W, TILE_H } from './IsoMath';
 import { CombatEngine, CombatStats } from './CombatEngine';
+import { EventBus, GameEvents } from './EventBus';
 
 interface Monster {
   name: string;
@@ -31,6 +32,7 @@ export class WorldScene extends Phaser.Scene {
   private monsters: Monster[] = [];
 
   private player = {
+    name: '初心者',
     baseLevel: 1,
     baseExp: 0,
     baseExpMax: 100,
@@ -65,6 +67,19 @@ export class WorldScene extends Phaser.Scene {
     this.spawnMonsters();
     this.createHud();
 
+    // 接收來自 React 配點介面的指令
+    EventBus.on(GameEvents.ALLOCATE_STAT, (key: 'str' | 'agi' | 'vit' | 'int' | 'dex' | 'luk') => {
+      if (this.player.statPoints > 0) {
+        this.player.stats[key] += 1;
+        this.player.statPoints -= 1;
+        if (key === 'vit') {
+          this.player.stats.softDef = Math.floor(this.player.stats.vit * 0.8);
+        }
+        this.refreshHud();
+        this.emitState();
+      }
+    });
+
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
       const { gx, gy } = isoToGrid(worldPoint.x, worldPoint.y);
@@ -89,11 +104,27 @@ export class WorldScene extends Phaser.Scene {
     });
 
     this.cameras.main.startFollow(this.playerContainer, true, 0.1, 0.1);
+    this.emitState();
+  }
+
+  private emitState() {
+    const s = this.player.stats;
+    const { aspd } = CombatEngine.calcAspd(s);
+    EventBus.emit(GameEvents.PLAYER_STATE_UPDATED, {
+      ...this.player,
+      derived: {
+        atk: Math.floor(s.baseLevel / 4 + s.str + s.dex / 5 + s.luk / 3) + s.weaponAtk,
+        hit: CombatEngine.calcHit(s),
+        flee: CombatEngine.calcFlee(s),
+        crit: CombatEngine.calcCrit(s),
+        aspd,
+      },
+    });
   }
 
   private createHud() {
     this.hudText = this.add.text(12, 12, '', {
-      fontSize: '13px',
+      fontSize: '12px',
       color: '#f8fafc',
       backgroundColor: 'rgba(15, 23, 42, 0.8)',
       padding: { x: 10, y: 6 },
@@ -104,9 +135,9 @@ export class WorldScene extends Phaser.Scene {
   private refreshHud() {
     const { aspd } = CombatEngine.calcAspd(this.player.stats);
     this.hudText.setText(
-      `初心者 | Base Lv.${this.player.baseLevel} (${this.player.baseExp}/${this.player.baseExpMax})\n` +
+      `${this.player.name} | Base Lv.${this.player.baseLevel} (${this.player.baseExp}/${this.player.baseExpMax})\n` +
       `Job Lv.${this.player.jobLevel} (${this.player.jobExp}/${this.player.jobExpMax}) | ASPD: ${aspd}\n` +
-      `能力點數: ${this.player.statPoints} | 技能點數: ${this.player.skillPoints}`
+      `能力點: ${this.player.statPoints} | 技能點: ${this.player.skillPoints}`
     );
   }
 
@@ -145,7 +176,7 @@ export class WorldScene extends Phaser.Scene {
     const iso = gridToIso(this.playerGx, this.playerGy);
     const shadow = this.add.ellipse(0, 0, 28, 12, 0x000000, 0.35);
     const body = this.add.circle(0, -18, 14, 0x38bdf8).setStrokeStyle(2, 0xffffff);
-    const label = this.add.text(0, -44, '初心者', {
+    const label = this.add.text(0, -44, this.player.name, {
       fontSize: '12px',
       color: '#ffffff',
       stroke: '#000000',
@@ -248,6 +279,7 @@ export class WorldScene extends Phaser.Scene {
     }
 
     this.refreshHud();
+    this.emitState();
   }
 
   update(time: number, delta: number) {
