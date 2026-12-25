@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { gridToIso, isoToGrid, TILE_W, TILE_H } from './IsoMath';
 import { CombatEngine, CombatStats } from './CombatEngine';
 import { EventBus, GameEvents } from './EventBus';
+import { SaveManager } from '../storage/SaveManager';
 
 interface Monster {
   name: string;
@@ -17,6 +18,16 @@ interface Monster {
   alive: boolean;
 }
 
+const JOB_CONFIG: Record<string, { name: string; color: number; baseAspd: number; weaponAtk: number }> = {
+  novice: { name: '初心者', color: 0x38bdf8, baseAspd: 152, weaponAtk: 24 },
+  swordsman: { name: '劍士', color: 0xef4444, baseAspd: 155, weaponAtk: 34 },
+  mage: { name: '魔法師', color: 0xa855f7, baseAspd: 145, weaponAtk: 20 },
+  archer: { name: '弓箭手', color: 0x22c55e, baseAspd: 154, weaponAtk: 30 },
+  acolyte: { name: '服事', color: 0xfacc15, baseAspd: 148, weaponAtk: 22 },
+  thief: { name: '盜賊', color: 0x64748b, baseAspd: 162, weaponAtk: 28 },
+  merchant: { name: '商人', color: 0xf97316, baseAspd: 148, weaponAtk: 32 },
+};
+
 export class WorldScene extends Phaser.Scene {
   private mapSize = 16;
   private playerGx = 8;
@@ -27,11 +38,14 @@ export class WorldScene extends Phaser.Scene {
   private nextAttackTime = 0;
 
   private playerContainer!: Phaser.GameObjects.Container;
+  private playerBody!: Phaser.GameObjects.Arc;
+  private playerLabel!: Phaser.GameObjects.Text;
   private marker!: Phaser.GameObjects.Graphics;
   private hudText!: Phaser.GameObjects.Text;
   private monsters: Monster[] = [];
 
   private player = {
+    jobId: 'novice',
     name: '初心者',
     baseLevel: 1,
     baseExp: 0,
@@ -60,14 +74,30 @@ export class WorldScene extends Phaser.Scene {
     super('WorldScene');
   }
 
-  create() {
+  async create() {
+    // 1. 優先讀取手機 IndexedDB 本機存檔
+    const saved = await SaveManager.load('main_char');
+    if (saved) {
+      this.player.jobId = saved.jobId || 'novice';
+      this.player.name = saved.name || '初心者';
+      this.player.baseLevel = saved.baseLevel;
+      this.player.baseExp = saved.baseExp;
+      this.player.baseExpMax = saved.baseExpMax;
+      this.player.jobLevel = saved.jobLevel;
+      this.player.jobExp = saved.jobExp;
+      this.player.jobExpMax = saved.jobExpMax;
+      this.player.statPoints = saved.statPoints;
+      this.player.skillPoints = saved.skillPoints;
+      this.player.stats = saved.stats;
+    }
+
     this.drawIsometricMap();
     this.createMoveMarker();
     this.createPlayer();
     this.spawnMonsters();
     this.createHud();
 
-    // 接收來自 React 配點介面的指令
+    EventBus.off(GameEvents.ALLOCATE_STAT);
     EventBus.on(GameEvents.ALLOCATE_STAT, (key: 'str' | 'agi' | 'vit' | 'int' | 'dex' | 'luk') => {
       if (this.player.statPoints > 0) {
         this.player.stats[key] += 1;
@@ -77,7 +107,24 @@ export class WorldScene extends Phaser.Scene {
         }
         this.refreshHud();
         this.emitState();
+        this.autoSave();
       }
+    });
+
+    EventBus.off(GameEvents.CHANGE_JOB);
+    EventBus.on(GameEvents.CHANGE_JOB, (jobId: string) => {
+      const cfg = JOB_CONFIG[jobId];
+      if (!cfg) return;
+      this.player.jobId = jobId;
+      this.player.name = cfg.name;
+      this.player.stats.baseAspd = cfg.baseAspd;
+      this.player.stats.weaponAtk = cfg.weaponAtk;
+      this.playerBody.setFillStyle(cfg.color);
+      this.playerLabel.setText(cfg.name);
+      this.floatingText(this.playerContainer.x, this.playerContainer.y - 30, `轉職：${cfg.name}!`, '#38bdf8', true);
+      this.refreshHud();
+      this.emitState();
+      this.autoSave();
     });
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
@@ -105,6 +152,14 @@ export class WorldScene extends Phaser.Scene {
 
     this.cameras.main.startFollow(this.playerContainer, true, 0.1, 0.1);
     this.emitState();
+  }
+
+  private autoSave() {
+    SaveManager.save({
+      id: 'main_char',
+      ...this.player,
+      updatedAt: Date.now(),
+    });
   }
 
   private emitState() {
@@ -137,7 +192,7 @@ export class WorldScene extends Phaser.Scene {
     this.hudText.setText(
       `${this.player.name} | Base Lv.${this.player.baseLevel} (${this.player.baseExp}/${this.player.baseExpMax})\n` +
       `Job Lv.${this.player.jobLevel} (${this.player.jobExp}/${this.player.jobExpMax}) | ASPD: ${aspd}\n` +
-      `能力點: ${this.player.statPoints} | 技能點: ${this.player.skillPoints}`
+      `能力點: ${this.player.statPoints} | 技能點: ${this.player.skillPoints} (自動存檔)`
     );
   }
 
@@ -173,17 +228,18 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private createPlayer() {
+    const cfg = JOB_CONFIG[this.player.jobId] ?? JOB_CONFIG.novice;
     const iso = gridToIso(this.playerGx, this.playerGy);
     const shadow = this.add.ellipse(0, 0, 28, 12, 0x000000, 0.35);
-    const body = this.add.circle(0, -18, 14, 0x38bdf8).setStrokeStyle(2, 0xffffff);
-    const label = this.add.text(0, -44, this.player.name, {
+    this.playerBody = this.add.circle(0, -18, 14, cfg.color).setStrokeStyle(2, 0xffffff);
+    this.playerLabel = this.add.text(0, -44, cfg.name, {
       fontSize: '12px',
       color: '#ffffff',
       stroke: '#000000',
       strokeThickness: 2,
     }).setOrigin(0.5);
 
-    this.playerContainer = this.add.container(iso.x, iso.y, [shadow, body, label]);
+    this.playerContainer = this.add.container(iso.x, iso.y, [shadow, this.playerBody, this.playerLabel]);
   }
 
   private spawnMonsters() {
@@ -280,9 +336,11 @@ export class WorldScene extends Phaser.Scene {
 
     this.refreshHud();
     this.emitState();
+    this.autoSave();
   }
 
   update(time: number, delta: number) {
+    if (!this.playerContainer) return;
     const dt = delta / 1000;
     const speed = 3.8;
 
