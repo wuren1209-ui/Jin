@@ -22,6 +22,65 @@ interface Monster {
   alive: boolean;
 }
 
+interface MapConfig {
+  id: string;
+  name: string;
+  tileA: number;
+  tileB: number;
+  pathColor: number;
+  lineColor: number;
+  portalGx: number;
+  portalGy: number;
+  portalTargetMap: string;
+  portalTargetSpawn: { gx: number; gy: number };
+  portalLabel: string;
+  spawns: Array<{
+    gx: number; gy: number; name: string; color: number;
+    hp: number; bExp: number; jExp: number; zMin: number; zMax: number; def: number;
+  }>;
+}
+
+const MAPS: Record<string, MapConfig> = {
+  prontera_field: {
+    id: 'prontera_field',
+    name: '普隆德拉南門',
+    tileA: 0x5c913b,
+    tileB: 0x528234,
+    pathColor: 0xc2b280,
+    lineColor: 0x3b6123,
+    portalGx: 14,
+    portalGy: 2,
+    portalTargetMap: 'sograt_desert',
+    portalTargetSpawn: { gx: 3, gy: 13 },
+    portalLabel: '往沙漠',
+    spawns: [
+      { gx: 11, gy: 8, name: '綠波利', color: 0x4ade80, hp: 100, bExp: 45, jExp: 35, zMin: 15, zMax: 35, def: 4 },
+      { gx: 5, gy: 10, name: '綠波利', color: 0x4ade80, hp: 100, bExp: 45, jExp: 35, zMin: 15, zMax: 35, def: 4 },
+      { gx: 10, gy: 12, name: '藍波利', color: 0x38bdf8, hp: 150, bExp: 65, jExp: 50, zMin: 25, zMax: 55, def: 6 },
+      { gx: 12, gy: 5, name: '紅波利', color: 0xf87171, hp: 180, bExp: 80, jExp: 65, zMin: 35, zMax: 75, def: 7 },
+    ],
+  },
+  sograt_desert: {
+    id: 'sograt_desert',
+    name: '蘇克拉特沙漠',
+    tileA: 0xd9b36c,
+    tileB: 0xcba155,
+    pathColor: 0xa67c37,
+    lineColor: 0x8f6b29,
+    portalGx: 2,
+    portalGy: 14,
+    portalTargetMap: 'prontera_field',
+    portalTargetSpawn: { gx: 13, gy: 3 },
+    portalLabel: '回南門',
+    spawns: [
+      { gx: 9, gy: 9, name: '蝗蟲', color: 0x84cc16, hp: 220, bExp: 110, jExp: 85, zMin: 45, zMax: 85, def: 8 },
+      { gx: 12, gy: 11, name: '大嘴鳥', color: 0xf59e0b, hp: 300, bExp: 150, jExp: 115, zMin: 65, zMax: 120, def: 10 },
+      { gx: 7, gy: 6, name: '沙漠之狼', color: 0xb45309, hp: 380, bExp: 200, jExp: 150, zMin: 90, zMax: 160, def: 12 },
+      { gx: 13, gy: 4, name: '沙漠之狼', color: 0x92400e, hp: 420, bExp: 220, jExp: 165, zMin: 100, zMax: 180, def: 14 },
+    ],
+  },
+};
+
 const JOB_CONFIG: Record<string, { name: string; color: number; baseAspd: number; weaponAtk: number }> = {
   novice: { name: '初心者', color: 0x38bdf8, baseAspd: 152, weaponAtk: 24 },
   swordsman: { name: '劍士', color: 0xef4444, baseAspd: 155, weaponAtk: 34 },
@@ -34,6 +93,7 @@ const JOB_CONFIG: Record<string, { name: string; color: number; baseAspd: number
 
 export class WorldScene extends Phaser.Scene {
   private mapSize = 16;
+  private currentMapId = 'prontera_field';
   private playerGx = 8;
   private playerGy = 8;
   private targetGx = 8;
@@ -42,7 +102,10 @@ export class WorldScene extends Phaser.Scene {
   private nextAttackTime = 0;
   private skillCooldownEnd = 0;
   private spRegenTimer = 0;
+  private portalCooldown = 0;
 
+  private mapGraphics!: Phaser.GameObjects.Graphics;
+  private portalContainer!: Phaser.GameObjects.Container;
   private playerContainer!: Phaser.GameObjects.Container;
   private playerBody!: Phaser.GameObjects.Arc;
   private playerLabel!: Phaser.GameObjects.Text;
@@ -108,10 +171,10 @@ export class WorldScene extends Phaser.Scene {
     this.maxSp = 50 + this.player.stats.int * 8;
     this.sp = this.maxSp;
 
-    this.drawIsometricMap();
+    this.mapGraphics = this.add.graphics().setDepth(-1000);
     this.createMoveMarker();
     this.createPlayer();
-    this.spawnMonsters();
+    this.loadMap(this.currentMapId, 8, 8);
     this.createHud();
 
     EventBus.off(GameEvents.ALLOCATE_STAT);
@@ -149,14 +212,10 @@ export class WorldScene extends Phaser.Scene {
     });
 
     EventBus.off(GameEvents.CAST_SKILL);
-    EventBus.on(GameEvents.CAST_SKILL, () => {
-      this.castActiveSkill();
-    });
+    EventBus.on(GameEvents.CAST_SKILL, () => this.castActiveSkill());
 
     EventBus.off(GameEvents.REFINE_WEAPON);
-    EventBus.on(GameEvents.REFINE_WEAPON, () => {
-      this.handleRefineWeapon();
-    });
+    EventBus.on(GameEvents.REFINE_WEAPON, () => this.handleRefineWeapon());
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
@@ -183,6 +242,97 @@ export class WorldScene extends Phaser.Scene {
 
     this.cameras.main.startFollow(this.playerContainer, true, 0.1, 0.1);
     this.emitState();
+  }
+
+  private loadMap(mapId: string, spawnGx: number, spawnGy: number) {
+    const cfg = MAPS[mapId] ?? MAPS.prontera_field;
+    this.currentMapId = cfg.id;
+    this.targetMonster = null;
+    this.playerGx = spawnGx;
+    this.playerGy = spawnGy;
+    this.targetGx = spawnGx;
+    this.targetGy = spawnGy;
+    this.marker.setVisible(false);
+    this.portalCooldown = this.time.now + 1200;
+
+    // 清除舊怪物
+    this.monsters.forEach((m) => m.container.destroy());
+    this.monsters = [];
+
+    // 重繪等角地圖
+    this.mapGraphics.clear();
+    for (let x = 0; x < this.mapSize; x++) {
+      for (let y = 0; y < this.mapSize; y++) {
+        const pos = gridToIso(x, y);
+        const isPath = x === 8 || y === 8;
+        const fillColor = isPath ? cfg.pathColor : (x + y) % 2 === 0 ? cfg.tileA : cfg.tileB;
+
+        this.mapGraphics.fillStyle(fillColor, 1);
+        this.mapGraphics.lineStyle(1, cfg.lineColor, 0.4);
+        this.mapGraphics.beginPath();
+        this.mapGraphics.moveTo(pos.x, pos.y - TILE_H / 2);
+        this.mapGraphics.lineTo(pos.x + TILE_W / 2, pos.y);
+        this.mapGraphics.lineTo(pos.x, pos.y + TILE_H / 2);
+        this.mapGraphics.lineTo(pos.x - TILE_W / 2, pos.y);
+        this.mapGraphics.closePath();
+        this.mapGraphics.fillPath();
+        this.mapGraphics.strokePath();
+      }
+    }
+
+    // 重繪傳送陣
+    if (this.portalContainer) this.portalContainer.destroy();
+    const pIso = gridToIso(cfg.portalGx, cfg.portalGy);
+    const outer = this.add.ellipse(0, 0, 52, 26, 0x38bdf8, 0.35).setStrokeStyle(2, 0x7dd3fc);
+    const inner = this.add.ellipse(0, 0, 28, 14, 0xffffff, 0.6);
+    const txt = this.add.text(0, -34, `傳送：${cfg.portalLabel}`, {
+      fontSize: '12px',
+      color: '#7dd3fc',
+      stroke: '#000000',
+      strokeThickness: 2,
+    }).setOrigin(0.5);
+    this.portalContainer = this.add.container(pIso.x, pIso.y, [outer, inner, txt]).setDepth(-200);
+
+    // 生成新地圖怪物
+    cfg.spawns.forEach((s) => {
+      const iso = gridToIso(s.gx, s.gy);
+      const shadow = this.add.ellipse(0, 0, 24, 10, 0x000000, 0.3);
+      const body = this.add.circle(0, -12, 12, s.color).setStrokeStyle(2, 0x0f172a);
+      const hpBar = this.add.graphics();
+      const label = this.add.text(0, -34, s.name, {
+        fontSize: '11px',
+        color: '#fef08a',
+        stroke: '#000000',
+        strokeThickness: 2,
+      }).setOrigin(0.5);
+
+      const container = this.add.container(iso.x, iso.y, [shadow, body, hpBar, label]);
+      const mob: Monster = {
+        name: s.name,
+        gx: s.gx,
+        gy: s.gy,
+        hp: s.hp,
+        maxHp: s.hp,
+        baseExp: s.bExp,
+        jobExp: s.jExp,
+        zenyMin: s.zMin,
+        zenyMax: s.zMax,
+        stats: {
+          baseLevel: 2, str: 3, agi: 3, vit: 2, int: 1, dex: 3, luk: 1,
+          weaponAtk: 8, baseAspd: 140, def: s.def, softDef: 2,
+        },
+        container,
+        hpBar,
+        alive: true,
+      };
+      this.drawHpBar(mob);
+      this.monsters.push(mob);
+    });
+
+    const playerIso = gridToIso(this.playerGx, this.playerGy);
+    this.playerContainer.setPosition(playerIso.x, playerIso.y);
+    this.floatingText(playerIso.x, playerIso.y - 40, cfg.name, '#7dd3fc', true);
+    if (this.hudText) this.refreshHud();
   }
 
   private handleRefineWeapon() {
@@ -250,7 +400,9 @@ export class WorldScene extends Phaser.Scene {
     this.rollDrops(dead);
     this.gainExp(dead.baseExp, dead.jobExp);
 
+    const mapAtDeath = this.currentMapId;
     this.time.delayedCall(4000, () => {
+      if (this.currentMapId !== mapAtDeath) return;
       dead.hp = dead.maxHp;
       dead.alive = true;
       dead.container.setVisible(true);
@@ -307,10 +459,7 @@ export class WorldScene extends Phaser.Scene {
     this.drawHpBar(target);
     this.floatingText(target.container.x, target.container.y - 10, `${skill.name} ${finalDmg}!`, '#facc15', true);
 
-    if (target.hp <= 0) {
-      this.handleMonsterDeath(target);
-    }
-
+    if (target.hp <= 0) this.handleMonsterDeath(target);
     this.refreshHud();
     this.emitState();
   }
@@ -353,35 +502,13 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private refreshHud() {
+    const cfg = MAPS[this.currentMapId] ?? MAPS.prontera_field;
     const { aspd } = CombatEngine.calcAspd(this.player.stats);
     this.hudText.setText(
-      `${this.player.name} (+${this.player.refineLevel}) | Base Lv.${this.player.baseLevel}\n` +
-      `Job Lv.${this.player.jobLevel} | SP: ${this.sp}/${this.maxSp}\n` +
+      `[${cfg.name}] ${this.player.name} (+${this.player.refineLevel})\n` +
+      `Base Lv.${this.player.baseLevel} | Job Lv.${this.player.jobLevel} | SP: ${this.sp}/${this.maxSp}\n` +
       `Zeny: ${this.player.zeny} | ASPD: ${aspd}`
     );
-  }
-
-  private drawIsometricMap() {
-    const g = this.add.graphics();
-    for (let x = 0; x < this.mapSize; x++) {
-      for (let y = 0; y < this.mapSize; y++) {
-        const pos = gridToIso(x, y);
-        const isPath = x === 8 || y === 8;
-        const fillColor = isPath ? 0xc2b280 : (x + y) % 2 === 0 ? 0x5c913b : 0x528234;
-
-        g.fillStyle(fillColor, 1);
-        g.lineStyle(1, 0x3b6123, 0.4);
-        g.beginPath();
-        g.moveTo(pos.x, pos.y - TILE_H / 2);
-        g.lineTo(pos.x + TILE_W / 2, pos.y);
-        g.lineTo(pos.x, pos.y + TILE_H / 2);
-        g.lineTo(pos.x - TILE_W / 2, pos.y);
-        g.closePath();
-        g.fillPath();
-        g.strokePath();
-      }
-    }
-    g.setDepth(-1000);
   }
 
   private createMoveMarker() {
@@ -405,50 +532,6 @@ export class WorldScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     this.playerContainer = this.add.container(iso.x, iso.y, [shadow, this.playerBody, this.playerLabel]);
-  }
-
-  private spawnMonsters() {
-    const spawns = [
-      { gx: 11, gy: 8, name: '綠波利', color: 0x4ade80, hp: 100, bExp: 45, jExp: 35, zMin: 15, zMax: 35 },
-      { gx: 5, gy: 10, name: '綠波利', color: 0x4ade80, hp: 100, bExp: 45, jExp: 35, zMin: 15, zMax: 35 },
-      { gx: 10, gy: 12, name: '藍波利', color: 0x38bdf8, hp: 150, bExp: 65, jExp: 50, zMin: 25, zMax: 55 },
-      { gx: 12, gy: 5, name: '紅波利', color: 0xf87171, hp: 180, bExp: 80, jExp: 65, zMin: 35, zMax: 75 },
-    ];
-
-    spawns.forEach((s) => {
-      const iso = gridToIso(s.gx, s.gy);
-      const shadow = this.add.ellipse(0, 0, 24, 10, 0x000000, 0.3);
-      const body = this.add.circle(0, -12, 12, s.color).setStrokeStyle(2, 0x0f172a);
-      const hpBar = this.add.graphics();
-      const label = this.add.text(0, -34, s.name, {
-        fontSize: '11px',
-        color: '#fef08a',
-        stroke: '#000000',
-        strokeThickness: 2,
-      }).setOrigin(0.5);
-
-      const container = this.add.container(iso.x, iso.y, [shadow, body, hpBar, label]);
-      const mob: Monster = {
-        name: s.name,
-        gx: s.gx,
-        gy: s.gy,
-        hp: s.hp,
-        maxHp: s.hp,
-        baseExp: s.bExp,
-        jobExp: s.jExp,
-        zenyMin: s.zMin,
-        zenyMax: s.zMax,
-        stats: {
-          baseLevel: 2, str: 3, agi: 3, vit: 2, int: 1, dex: 3, luk: 1,
-          weaponAtk: 8, baseAspd: 140, def: 4, softDef: 1,
-        },
-        container,
-        hpBar,
-        alive: true,
-      };
-      this.drawHpBar(mob);
-      this.monsters.push(mob);
-    });
   }
 
   private drawHpBar(m: Monster) {
@@ -509,6 +592,18 @@ export class WorldScene extends Phaser.Scene {
   update(time: number, delta: number) {
     if (!this.playerContainer) return;
 
+    // 檢查是否踩到傳送陣
+    if (time > this.portalCooldown) {
+      const cfg = MAPS[this.currentMapId];
+      if (cfg) {
+        const portalDist = Phaser.Math.Distance.Between(this.playerGx, this.playerGy, cfg.portalGx, cfg.portalGy);
+        if (portalDist < 0.85) {
+          this.loadMap(cfg.portalTargetMap, cfg.portalTargetSpawn.gx, cfg.portalTargetSpawn.gy);
+          return;
+        }
+      }
+    }
+
     this.spRegenTimer += delta;
     if (this.spRegenTimer >= 2000) {
       this.spRegenTimer = 0;
@@ -549,9 +644,7 @@ export class WorldScene extends Phaser.Scene {
               res.isCrit
             );
 
-            if (this.targetMonster.hp <= 0) {
-              this.handleMonsterDeath(this.targetMonster);
-            }
+            if (this.targetMonster.hp <= 0) this.handleMonsterDeath(this.targetMonster);
           }
         }
       }
