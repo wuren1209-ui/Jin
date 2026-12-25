@@ -7,4 +7,5 @@ export const GameEvents = {
   ALLOCATE_STAT: 'allocate-stat',
   CHANGE_JOB: 'change-job',
   CAST_SKILL: 'cast-skill',
+  REFINE_WEAPON: 'refine-weapon',
 } as const;
