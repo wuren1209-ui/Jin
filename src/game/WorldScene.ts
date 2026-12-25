@@ -3,6 +3,7 @@ import { gridToIso, isoToGrid, TILE_W, TILE_H } from './IsoMath';
 import { CombatEngine, CombatStats } from './CombatEngine';
 import { EventBus, GameEvents } from './EventBus';
 import { SaveManager } from '../storage/SaveManager';
+import { JOB_SKILLS } from './Skills';
 
 interface Monster {
   name: string;
@@ -36,6 +37,8 @@ export class WorldScene extends Phaser.Scene {
   private targetGy = 8;
   private targetMonster: Monster | null = null;
   private nextAttackTime = 0;
+  private skillCooldownEnd = 0;
+  private spRegenTimer = 0;
 
   private playerContainer!: Phaser.GameObjects.Container;
   private playerBody!: Phaser.GameObjects.Arc;
@@ -43,6 +46,9 @@ export class WorldScene extends Phaser.Scene {
   private marker!: Phaser.GameObjects.Graphics;
   private hudText!: Phaser.GameObjects.Text;
   private monsters: Monster[] = [];
+
+  private sp = 60;
+  private maxSp = 60;
 
   private player = {
     jobId: 'novice',
@@ -75,7 +81,6 @@ export class WorldScene extends Phaser.Scene {
   }
 
   async create() {
-    // 1. 優先讀取手機 IndexedDB 本機存檔
     const saved = await SaveManager.load('main_char');
     if (saved) {
       this.player.jobId = saved.jobId || 'novice';
@@ -91,6 +96,9 @@ export class WorldScene extends Phaser.Scene {
       this.player.stats = saved.stats;
     }
 
+    this.maxSp = 50 + this.player.stats.int * 8;
+    this.sp = this.maxSp;
+
     this.drawIsometricMap();
     this.createMoveMarker();
     this.createPlayer();
@@ -104,6 +112,10 @@ export class WorldScene extends Phaser.Scene {
         this.player.statPoints -= 1;
         if (key === 'vit') {
           this.player.stats.softDef = Math.floor(this.player.stats.vit * 0.8);
+        }
+        if (key === 'int') {
+          this.maxSp = 50 + this.player.stats.int * 8;
+          this.sp = Math.min(this.maxSp, this.sp + 8);
         }
         this.refreshHud();
         this.emitState();
@@ -125,6 +137,11 @@ export class WorldScene extends Phaser.Scene {
       this.refreshHud();
       this.emitState();
       this.autoSave();
+    });
+
+    EventBus.off(GameEvents.CAST_SKILL);
+    EventBus.on(GameEvents.CAST_SKILL, () => {
+      this.castActiveSkill();
     });
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
@@ -154,6 +171,76 @@ export class WorldScene extends Phaser.Scene {
     this.emitState();
   }
 
+  private castActiveSkill() {
+    const skill = JOB_SKILLS[this.player.jobId] ?? JOB_SKILLS.novice;
+    const now = this.time.now;
+
+    if (now < this.skillCooldownEnd) return;
+    if (this.sp < skill.spCost) {
+      this.floatingText(this.playerContainer.x, this.playerContainer.y - 30, 'SP 不足', '#94a3b8');
+      return;
+    }
+
+    // 尋找目標（有鎖定就打鎖定怪，沒有就打最近的怪）
+    let target = this.targetMonster && this.targetMonster.alive ? this.targetMonster : null;
+    if (!target) {
+      let minDist = 4.5;
+      for (const m of this.monsters) {
+        if (!m.alive) continue;
+        const d = Phaser.Math.Distance.Between(this.playerGx, this.playerGy, m.gx, m.gy);
+        if (d < minDist) {
+          minDist = d;
+          target = m;
+        }
+      }
+    }
+
+    if (!target) {
+      this.floatingText(this.playerContainer.x, this.playerContainer.y - 30, '範圍內無目標', '#94a3b8');
+      return;
+    }
+
+    this.sp -= skill.spCost;
+    this.skillCooldownEnd = now + skill.cooldownMs;
+
+    // 施法特效光環
+    const fx = this.add.circle(target.container.x, target.container.y - 12, 10, skill.color, 0.75).setDepth(5000);
+    this.tweens.add({
+      targets: fx,
+      scale: 3.5,
+      alpha: 0,
+      duration: 380,
+      onComplete: () => fx.destroy(),
+    });
+
+    const baseDmg = skill.isMagic
+      ? (this.player.stats.int * 4 + this.player.stats.baseLevel * 3 + 20)
+      : CombatEngine.resolvePhysicalAttack(this.player.stats, target.stats).damage || 15;
+
+    const finalDmg = Math.max(1, Math.floor(baseDmg * skill.multiplier));
+    target.hp -= finalDmg;
+    this.drawHpBar(target);
+    this.floatingText(target.container.x, target.container.y - 10, `${skill.name} ${finalDmg}!`, '#facc15', true);
+
+    if (target.hp <= 0) {
+      const dead = target;
+      dead.alive = false;
+      dead.container.setVisible(false);
+      if (this.targetMonster === dead) this.targetMonster = null;
+      this.gainExp(dead.baseExp, dead.jobExp);
+
+      this.time.delayedCall(4000, () => {
+        dead.hp = dead.maxHp;
+        dead.alive = true;
+        dead.container.setVisible(true);
+        this.drawHpBar(dead);
+      });
+    }
+
+    this.refreshHud();
+    this.emitState();
+  }
+
   private autoSave() {
     SaveManager.save({
       id: 'main_char',
@@ -165,8 +252,12 @@ export class WorldScene extends Phaser.Scene {
   private emitState() {
     const s = this.player.stats;
     const { aspd } = CombatEngine.calcAspd(s);
+    const skill = JOB_SKILLS[this.player.jobId] ?? JOB_SKILLS.novice;
     EventBus.emit(GameEvents.PLAYER_STATE_UPDATED, {
       ...this.player,
+      sp: this.sp,
+      maxSp: this.maxSp,
+      skill,
       derived: {
         atk: Math.floor(s.baseLevel / 4 + s.str + s.dex / 5 + s.luk / 3) + s.weaponAtk,
         hit: CombatEngine.calcHit(s),
@@ -191,8 +282,8 @@ export class WorldScene extends Phaser.Scene {
     const { aspd } = CombatEngine.calcAspd(this.player.stats);
     this.hudText.setText(
       `${this.player.name} | Base Lv.${this.player.baseLevel} (${this.player.baseExp}/${this.player.baseExpMax})\n` +
-      `Job Lv.${this.player.jobLevel} (${this.player.jobExp}/${this.player.jobExpMax}) | ASPD: ${aspd}\n` +
-      `能力點: ${this.player.statPoints} | 技能點: ${this.player.skillPoints} (自動存檔)`
+      `Job Lv.${this.player.jobLevel} (${this.player.jobExp}/${this.player.jobExpMax}) | SP: ${this.sp}/${this.maxSp}\n` +
+      `ASPD: ${aspd} | 能力點: ${this.player.statPoints}`
     );
   }
 
@@ -341,6 +432,18 @@ export class WorldScene extends Phaser.Scene {
 
   update(time: number, delta: number) {
     if (!this.playerContainer) return;
+
+    // 每 2 秒自動回復 SP
+    this.spRegenTimer += delta;
+    if (this.spRegenTimer >= 2000) {
+      this.spRegenTimer = 0;
+      if (this.sp < this.maxSp) {
+        this.sp = Math.min(this.maxSp, this.sp + Math.max(2, Math.floor(this.player.stats.int / 2)));
+        this.refreshHud();
+        this.emitState();
+      }
+    }
+
     const dt = delta / 1000;
     const speed = 3.8;
 
