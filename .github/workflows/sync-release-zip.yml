@@ -1,4 +1,4 @@
-name: Sync ZIP Release and Clean Old Files
+name: Sync Release ZIP, Clean Old Files & Deploy Pages
 
 on:
   release:
@@ -7,13 +7,22 @@ on:
     inputs:
       tag:
         description: 'Release tag to sync (e.g. v9.0.0)'
-        required: true
+        required: false
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
 
 jobs:
-  sync-and-clean:
+  sync-build-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main
@@ -22,17 +31,17 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Install unzip and rsync
+      - name: Install unzip, rsync, jq
         run: sudo apt-get update && sudo apt-get install -y unzip rsync jq
 
-      - name: Resolve release and download zip asset
+      - name: Download ZIP from Release
         env:
           GH_TOKEN: ${{ github.token }}
           INPUT_TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
           TAG="${INPUT_TAG:-${GITHUB_REF_NAME:-}}"
-          if [ -n "$TAG" ]; then
+          if [ -n "$TAG" ] && [ "$TAG" != "main" ]; then
             RELEASE_JSON=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}")
           else
             RELEASE_JSON=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest")
@@ -60,7 +69,7 @@ jobs:
             cp -a /tmp/extracted/. /tmp/normalized/
           fi
 
-      - name: Sync managed paths and delete stale files
+      - name: Sync managed paths and delete stale files/ZIPs
         run: |
           set -euo pipefail
           MANAGED_DIRS=(src public scripts)
@@ -80,18 +89,44 @@ jobs:
             fi
           done
 
-          # 自動刪除倉庫根目錄殘留的舊版 ZIP 壓縮包
+          # 自動刪除倉庫根目錄所有殘留的 ZIP 檔
           git rm -f --ignore-unmatch 'RO-LEGACY-*.zip' '*.zip' || true
 
-      - name: Commit and push to main
+      - name: Commit and push synced code to main
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
-            echo "No changes to commit."
-            exit 0
+            echo "No source changes to commit."
+          else
+            git commit -m "chore(release): sync ${ASSET_NAME} and prune stale files"
+            git push origin main
           fi
-          git commit -m "chore(release): sync ${ASSET_NAME} and prune stale files"
-          git push origin main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies and build
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+          npm run build
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
