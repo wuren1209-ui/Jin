@@ -1,7 +1,108 @@
-  - name: Install unzip, rsync, jq
-    run: sudo apt-get update && sudo apt-get install -y unzip rsync jq
+name: Sync Release ZIP & Deploy Pages
 
-  - name: Configure git compatibility
-    run: |
-      git config --global init.defaultBranch main
-      git config --global core.autocrlf false
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to sync (e.g. v9.0.0)'
+        required: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  sync-build-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Install unzip, rsync, jq
+        run: sudo apt-get update && sudo apt-get install -y unzip rsync jq
+
+      - name: Download ZIP from Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG:-${GITHUB_REF_NAME:-}}"
+          if [ -n "$TAG" ] && [ "$TAG" != "main" ]; then
+            RELEASE_JSON=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}")
+          else
+            RELEASE_JSON=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest")
+          fi
+          ASSET_URL=$(echo "$RELEASE_JSON" | jq -r '.assets[] | select(.name | endswith(".zip")) | .browser_download_url' | head -n 1)
+          ASSET_NAME=$(echo "$RELEASE_JSON" | jq -r '.assets[] | select(.name | endswith(".zip")) | .name' | head -n 1)
+          test -n "$ASSET_URL"
+          curl -fsSL "$ASSET_URL" -o "/tmp/${ASSET_NAME}"
+          echo "ASSET_NAME=${ASSET_NAME}" >> "$GITHUB_ENV"
+
+      - name: Extract and sync into workspace
+        env:
+          ASSET_NAME: ${{ env.ASSET_NAME }}
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/extracted /tmp/normalized
+          mkdir -p /tmp/extracted /tmp/normalized
+          unzip -q "/tmp/${ASSET_NAME}" -d /tmp/extracted
+
+          TOP_COUNT=$(find /tmp/extracted -mindepth 1 -maxdepth 1 | wc -l)
+          TOP_DIR=$(find /tmp/extracted -mindepth 1 -maxdepth 1 -type d | head -n 1 || true)
+          if [ "$TOP_COUNT" -eq 1 ] && [ -n "$TOP_DIR" ] && [ ! -f /tmp/extracted/package.json ]; then
+            cp -a "$TOP_DIR"/. /tmp/normalized/
+          else
+            cp -a /tmp/extracted/. /tmp/normalized/
+          fi
+
+          for d in src public scripts; do
+            if [ -d "/tmp/normalized/$d" ]; then
+              mkdir -p "$d"
+              rsync -a --delete "/tmp/normalized/$d/" "$d/"
+            fi
+          done
+
+          for f in package.json index.html tsconfig.json vite.config.ts; do
+            if [ -f "/tmp/normalized/$f" ]; then
+              cp -f "/tmp/normalized/$f" "$f"
+            fi
+          done
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies and build
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+          npm run build
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
